@@ -1,3 +1,6 @@
+"""Runing example data (fridge) through the functions defined in tools.py."""
+
+
 from tools import summarize_list_collection, summarize_dict_collection
 
 

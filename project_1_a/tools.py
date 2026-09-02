@@ -1,3 +1,6 @@
+"""Functions for processing lists and dictionaries """
+
+
 def summarize_list_collection (list_collection):
     """Print each inner lits and returns the sum of all numerical values"""
 

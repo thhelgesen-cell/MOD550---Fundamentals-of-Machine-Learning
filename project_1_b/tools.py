@@ -44,12 +44,12 @@ class Fridge:
 
 def total_power_usage(power_values):
     """
-    Calculate the total power usage from instantaneous power values.
+    Calculate the total power usage from simulated power levels.
 
     Assumptions:
-    - Each power value represents one equal time interval.
-    - The total power usage is therefore calculated as the sum of all
-      instantaneous power levels.
+    - Each power level represents one equal time interval.
+    - The total power usage is represented by the sum of the power levels over all time 
+    intervals.
     """
 
     return sum(power_values)

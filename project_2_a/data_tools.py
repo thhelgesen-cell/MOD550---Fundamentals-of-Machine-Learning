@@ -1,21 +1,28 @@
 import numpy as np
 
-"""Creating synthetic data for a pump, with n =500 observations 
-with the following features: 
-
-(more to come here)"""
-
-
-#må ha in en funksjon her
 
 def generate_dataset(n=500):
+    """
+    Generate a synthetic dataset representing pump operation.
+
+    Parameters:
+    n : int
+        Number of observations to generate. Default is 500.
+
+    Returns:
+    dict
+        Dictionary containing one categorical feature and five numerical
+        features representing pump operating data.
+
+    Notes:
+    A fixed random seed is used to make the generated data reproducible.
+    """
 
     np.random.seed(12)
 
-
     operating_mode = np.random.choice(
-    ["low_flow", "normal_flow", "high_flow"],
-    size=n
+        ["low_flow", "normal_flow", "high_flow"],
+        size=n
     )
 
     flow_rate = np.random.normal(
@@ -27,13 +34,11 @@ def generate_dataset(n=500):
     flow_rate[operating_mode == "low_flow"] -= 8
     flow_rate[operating_mode == "high_flow"] += 8
 
-
     vibration = np.random.lognormal(
         mean=1,
         sigma=0.5,
         size=n
     )
-
 
     suction_pressure = np.random.normal(
         loc=3.0,
@@ -41,13 +46,11 @@ def generate_dataset(n=500):
         size=n
     )
 
-
     discharge_pressure = (
-    10
-    - 0.04 * (flow_rate - 100)
-    + np.random.normal(0, 0.1, size=n)
-)
-
+        10
+        - 0.04 * (flow_rate - 100)
+        + np.random.normal(0, 0.1, size=n)
+    )
 
     bearing_temperature = np.random.normal(
         loc=65,
@@ -68,8 +71,6 @@ def generate_dataset(n=500):
 
 
 dataset = generate_dataset()
-
-print(dataset["Flow rate"][:5])
 
 
 def check_data(dataset):
@@ -179,3 +180,5 @@ def check_data(dataset):
     print(report)
 
     return report
+
+report = check_data(dataset)

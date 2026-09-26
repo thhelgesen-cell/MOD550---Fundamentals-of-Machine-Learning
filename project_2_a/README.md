@@ -27,3 +27,17 @@ the data.
 
 Vibration, suction pressure and bearing temperature are generated independently
 of operating mode.
+
+## Task 4: Distributions
+
+I use 20 equally spaced bins for each numerical feature. With 500 observations, this gives enough detail to show the shape of the distributions without making the bins too small.
+
+The probability density function (PDF) is based on the histogram counts and bin widths, and is normalised so that the total area is 1. The cumulative distribution function (CDF) is found by adding the bin probabilities from left to right.
+
+The standard deviation uses division by `N`. Skewness describes how asymmetric a distribution is. For constant data, skewness is undefined and the function returns `NaN`.
+
+Entropy is calculated from the bin probabilities using logarithm base 2, so the result is given in bits. Empty bins are skipped because they have zero probability.
+
+`Operating mode` is categorical, so it is shown as a frequency bar chart instead of using numerical statistics such as mean and standard deviation.
+
+Entropy depends on the chosen number of bins. The vibration entropy is therefore also plotted for different numbers of bins to show how the result changes.

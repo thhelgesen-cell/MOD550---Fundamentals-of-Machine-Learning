@@ -70,8 +70,6 @@ def generate_dataset(n=500):
     return dataset
 
 
-dataset = generate_dataset()
-
 
 def check_data(dataset):
     """
@@ -180,5 +178,3 @@ def check_data(dataset):
     print(report)
 
     return report
-
-report = check_data(dataset)

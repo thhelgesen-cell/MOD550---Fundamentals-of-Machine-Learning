@@ -76,6 +76,7 @@ def calculate_entropy(values, bins=25):
 
     return entropy
 
+
 def calculate_kl_divergence(p, q):
     """Calculate KL divergence between two probability distributions.
 
@@ -95,3 +96,42 @@ def calculate_kl_divergence(p, q):
         kl_divergence += p_i * np.log2(p_i / q_i)
 
     return kl_divergence
+
+
+def standardize(values):
+    """Standardize values to mean 0 and standard deviation 1."""
+    mean = calculate_mean(values)
+    std = calculate_std(values)
+
+    return (values - mean) / std
+
+
+def histogram_probabilities(values, bin_edges):
+    """Calculate probabilities for values using given histogram bins."""
+    counts, _ = np.histogram(values, bins=bin_edges)
+
+    probabilities = counts / len(values)
+
+    return probabilities
+
+
+def gaussian_probabilities(bin_edges, mean, std):
+    """Calculate Gaussian probabilities for given histogram bins."""
+    bin_centers = (
+        bin_edges[:-1] + bin_edges[1:]
+    ) / 2
+
+    bin_widths = np.diff(bin_edges)
+
+    gaussian_pdf = (
+        1 / (std * np.sqrt(2 * np.pi))
+        * np.exp(
+            -0.5 * ((bin_centers - mean) / std) ** 2
+        )
+    )
+
+    probabilities = gaussian_pdf * bin_widths
+
+    probabilities = probabilities / np.sum(probabilities)
+
+    return probabilities

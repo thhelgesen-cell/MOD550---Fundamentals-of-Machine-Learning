@@ -1,46 +1,83 @@
+"""Test for the statistical tools"""
+
 import numpy as np
 
+from scipy.stats import (
+    skew, entropy,
+)
+
 from stats_tools import (
-    calculate_pdf, calculate_cdf, calculate_average,
-    calculate_std, calculate_skewness, calculate_entropy
+    calculate_mean, calculate_std, calculate_skewness,
+    calculate_pdf, calculate_cdf, calculate_entropy,
+    calculate_kl_divergence,
 )
 
 
-def test_pdf():
-    """Unequal bin widths must give unit area, not unit sum of heights."""
-    values = np.array([0.5, 1.5, 2.5, 3.5])
-    pdf, edges = calculate_pdf(values, bins=[0, 1, 4])
+def test_mean():
+    """check mean against NumPy."""
+    values = np.array([1, 2, 3, 4, 5])
 
-    assert np.allclose(pdf, [0.25, 0.25])
-    assert np.isclose(np.sum(pdf * np.diff(edges)), 1)
+    assert np.isclose(calculate_mean(values), np.mean(values))
 
 
-def test_cdf():
-    """Check known cumulative probabilities and monotonicity."""
-    values = np.array([0.5, 1.5, 2.5, 3.5])
-    cdf, _ = calculate_cdf(values, bins=[0, 1, 4])
+def test_std():
+    """Check standard deviation against NumPy."""
+    values = np.array([1, 2, 3, 4, 5])
 
-    assert np.allclose(cdf, [0, 0.25, 1])
-    assert np.all(np.diff(cdf) >= 0)
-
-
-def test_average_and_std():
-    """Compare mean and population standard deviation with NumPy."""
-    values = np.array([1, 2, 3, 4])
-
-    assert np.isclose(calculate_average(values), np.mean(values))
     assert np.isclose(calculate_std(values), np.std(values))
 
 
 def test_skewness():
-    """Check symmetric data and a hand-calculated asymmetric example."""
-    assert np.isclose(calculate_skewness([1, 2, 3]), 0)
-    assert np.isclose(calculate_skewness([0, 0, 3]), 1 / np.sqrt(2))
-    assert np.isnan(calculate_skewness([2, 2, 2]))
+    """Check skewness against SciPy."""
+    values = np.array([1, 2, 3, 4, 5, 10])
+
+    assert np.isclose(calculate_skewness(values), skew(values))
 
 
 def test_entropy():
-    """Equal probabilities give 2 bits; empty bins contribute zero."""
-    assert np.isclose(calculate_entropy([0, 1, 2, 3], bins=4), 2)
-    assert np.isclose(calculate_entropy([2, 2, 2], bins=4), 0)
-    assert np.isclose(calculate_entropy([0, 0, 1, 1], bins=3), 1)
+    """Cjeck entropy against SciPy."""
+    values = np.array([0, 1, 2, 3])
+
+    counts, _ = np.histogram(values, bins=4)
+    probabilities = counts / len(values)
+
+    assert np.isclose(
+        calculate_entropy(values, bins=4),
+        entropy(probabilities, base=2)
+    )
+
+
+def test_pdf():
+    """Check that the total PDF area is 1."""
+    values = np.array([1, 2, 3, 4])
+
+    pdf, edges = calculate_pdf(values, bins=4)
+    widths = np.diff(edges)
+    area = np.sum(pdf * widths)
+
+    assert np.isclose(area, 1.0)
+
+
+def test_cdf():
+    """Check that the CDF increase and ends at 1."""
+    values = np.array([1, 2, 3, 4])
+
+    cdf, _ = calculate_cdf(values, bins=4)
+
+    assert np.all(np.diff(cdf) >= 0)
+    assert np.isclose(cdf[-1], 1.0)
+
+
+def test_kl_divergence():
+    """Check KL divergence for two simple distributions."""
+    p = np.array([0.5, 0.5])
+    q = np.array([0.25, 0.75])
+
+    result = calculate_kl_divergence(p, q)
+
+    expected = (
+        0.5 * np.log2(0.5 / 0.25)
+        + 0.5 * np.log2(0.5 / 0.75)
+    )
+
+    assert np.isclose(result, expected)

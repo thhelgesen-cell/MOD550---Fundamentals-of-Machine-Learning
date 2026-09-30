@@ -1,180 +1,147 @@
+"""Tools for both generating and checking datasets."""
+
 import numpy as np
 
 
-def generate_dataset(n=500):
+def synthetic_data(n=500):
+    """Generate a multidimensional dataset based on pump operations.
+
+    The dataset consists of (chosen) n observations,
+    where each observation has a catagorical variable,
+    and 5 different numerical features.
     """
-    Generate a synthetic dataset representing pump operation.
-
-    Parameters:
-    n : int
-        Number of observations to generate. Default is 500.
-
-    Returns:
-    dict
-        Dictionary containing one categorical feature and five numerical
-        features representing pump operating data.
-
-    Notes:
-    A fixed random seed is used to make the generated data reproducible.
-    """
-
     np.random.seed(12)
 
     operating_mode = np.random.choice(
         ["low_flow", "normal_flow", "high_flow"],
-        size=n
+        size=n,
     )
 
-    flow_rate = np.random.normal(
-        loc=100,
-        scale=5,
-        size=n
-    )
+    flow_rate = np.zeros(n)
 
-    flow_rate[operating_mode == "low_flow"] -= 8
-    flow_rate[operating_mode == "high_flow"] += 8
+    for i in range(n):
+        if operating_mode[i] == "low_flow":
+            average_flow = 80
+
+        elif operating_mode[i] == "normal_flow":
+            average_flow = 100
+
+        else:
+            average_flow = 120
+
+        flow_rate[i] = np.random.normal(
+            loc=average_flow,
+            scale=5
+        )
 
     vibration = np.random.lognormal(
         mean=1,
         sigma=0.5,
         size=n
-    )
+        )
 
     suction_pressure = np.random.normal(
-        loc=3.0,
+        loc=3,
         scale=0.05,
         size=n
-    )
+        )
 
     discharge_pressure = (
         10
         - 0.04 * (flow_rate - 100)
-        + np.random.normal(0, 0.1, size=n)
+        + np.random.normal(
+            loc=0,
+            scale=0.1,
+            size=n,
+            )
     )
-
     bearing_temperature = np.random.normal(
-        loc=65,
-        scale=3,
-        size=n
+            loc=65,
+            scale=3,
+            size=n
     )
 
     dataset = {
-        "Operating mode": operating_mode,
-        "Flow rate": flow_rate,
-        "Vibration": vibration,
-        "Suction pressure": suction_pressure,
-        "Discharge pressure": discharge_pressure,
-        "Bearing temperature": bearing_temperature
+        "operating_mode": operating_mode,
+        "flow_rate": flow_rate,
+        "vibration": vibration,
+        "suction_pressure": suction_pressure,
+        "discharge_pressure": discharge_pressure,
+        "bearing_temperature": bearing_temperature
     }
 
     return dataset
 
 
+def check_data(dataset, expected_columns, valid_ranges):
+    """Check missing columns, NaN, ranges and duplicate observations.
 
-def check_data(dataset):
+    Assumes a non-empty dictionary of non-empty, one-dimensional
+    NumPy arrays. All columns must have the same length.
+    Columns listed in valid_ranges must contain numbers.
+
+    Does not check empty data, column lengths, data types,
+    category names or physical relationships between features.
+    Reports the first NaN or range problem in each numerical column.
+    Duplicate checking assumes rows without NaN.
     """
-    Checks some basic requirements before the data is trusted.
+    errors = []
 
-    Assumes that:
-    - all expected features should be present
-    - the dataset should contain 500 observations
-    - all features should have the same length
-    - numerical features should contain numerical data
-    - numerical data should not contain NaN
-    - numerical values should be within accepted ranges
-    - there should be no duplicate observations
+    # Check for missing columns.
+    for column in expected_columns:
+        if column not in dataset:
+            errors.append(f"Missing column: {column}")
 
-    Does not check:
-    - distributions
-    - correlations
-    - whether the data are realistic
-    """
+    # Check the numerical columns.
+    for column in valid_ranges:
 
-    report = {}
+        if column in dataset:
+            values = dataset[column]
 
-    # Check expected features
-    expected_features = [
-        "Operating mode",
-        "Flow rate",
-        "Vibration",
-        "Suction pressure",
-        "Discharge pressure",
-        "Bearing temperature"
-    ]
+            lower = valid_ranges[column][0]
+            upper = valid_ranges[column][1]
 
-    report["features"] = all(
-        feature in dataset for feature in expected_features
-    )
+            for value in values:
 
-    # Stop if a feature is missing
-    if not report["features"]:
-        print(report)
-        return report
+                if np.isnan(value):
+                    errors.append(f"NaN found in: {column}")
+                    break
 
-    # Check shape / number of observations
-    report["shape"] = (
-        len(dataset["Operating mode"]) == 500
-        and len(dataset["Flow rate"]) == 500
-        and len(dataset["Vibration"]) == 500
-        and len(dataset["Suction pressure"]) == 500
-        and len(dataset["Discharge pressure"]) == 500
-        and len(dataset["Bearing temperature"]) == 500
-    )
+                if value < lower or value > upper:
+                    errors.append(f"Invalid value in: {column}")
+                    break
 
-    # Check numerical types
-    report["types"] = (
-        np.issubdtype(dataset["Flow rate"].dtype, np.number)
-        and np.issubdtype(dataset["Vibration"].dtype, np.number)
-        and np.issubdtype(dataset["Suction pressure"].dtype, np.number)
-        and np.issubdtype(dataset["Discharge pressure"].dtype, np.number)
-        and np.issubdtype(dataset["Bearing temperature"].dtype, np.number)
-    )
+    # Make a list of complete observations.
+    rows = []
 
-    # Check for NaN
-    report["no_nan"] = (
-        not np.any(np.isnan(dataset["Flow rate"]))
-        and not np.any(np.isnan(dataset["Vibration"]))
-        and not np.any(np.isnan(dataset["Suction pressure"]))
-        and not np.any(np.isnan(dataset["Discharge pressure"]))
-        and not np.any(np.isnan(dataset["Bearing temperature"]))
-    )
+    if len(dataset) > 0:
+        columns = list(dataset)
+        first_column = columns[0]
+        number_of_rows = len(dataset[first_column])
 
-    # Check ranges
-    report["ranges"] = (
-        np.all(
-            (dataset["Flow rate"] >= 0)
-            & (dataset["Flow rate"] <= 200)
-        )
-        and np.all(
-            (dataset["Vibration"] >= 0)
-            & (dataset["Vibration"] <= 50)
-        )
-        and np.all(
-            (dataset["Suction pressure"] >= 0)
-            & (dataset["Suction pressure"] <= 10)
-        )
-        and np.all(
-            (dataset["Discharge pressure"] >= 0)
-            & (dataset["Discharge pressure"] <= 20)
-        )
-        and np.all(
-            (dataset["Bearing temperature"] >= 0)
-            & (dataset["Bearing temperature"] <= 150)
-        )
-    )
+        for i in range(number_of_rows):
+            row = []
 
-    # Check for duplicate observations
-    rows = list(zip(
-        dataset["Operating mode"],
-        dataset["Flow rate"],
-        dataset["Vibration"],
-        dataset["Suction pressure"],
-        dataset["Discharge pressure"],
-        dataset["Bearing temperature"]
-    ))
+            for column in dataset:
+                row.append(dataset[column][i])
 
-    report["no_duplicates"] = len(rows) == len(set(rows))
+            if row in rows:
+                errors.append("Duplicate observation found.")
+                break
 
-    print(report)
+            rows.append(row)
+
+    report = {
+        "valid": len(errors) == 0,
+        "errors": errors
+    }
+
+    if report["valid"]:
+        print("Data check passed.")
+    else:
+        print("Data check failed:")
+
+        for error in errors:
+            print(error)
 
     return report

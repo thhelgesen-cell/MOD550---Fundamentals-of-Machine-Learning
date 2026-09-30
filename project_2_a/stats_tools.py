@@ -1,11 +1,47 @@
+"""Statistical tools for numerical data."""
+
 import numpy as np
 
 
-def calculate_pdf(values, bins=20):
-    """Return histogram density and edges. Assumes finite, non-empty data.
+def calculate_mean(values):
+    """Calculate and return the mean of numerical data."""
+    return np.mean(values)
 
-    Density times bin width sums to 1. Bins can be a number or edges
-    covering all observations.
+
+def calculate_std(values):
+    """Calculate the standard deviation without using NumPy std.
+
+    First calculate the variance, then the square root of the variance.
+    """
+    values = np.array(values)
+    mean = calculate_mean(values)
+    variance = np.sum((values - mean) ** 2) / len(values)
+    return np.sqrt(variance)
+
+
+def calculate_skewness(values):
+    """Calculate and return the skewness (Sk) of the numerical data.
+
+    Sk = 0 indicates a symmetric distribution.
+    Sk < 0 indicates a left tail.
+    Sk > 0 indicates a right tail.
+    Returns NaN if std = 0.
+    """
+    values = np.array(values)
+    mean = calculate_mean(values)
+    std = calculate_std(values)
+
+    if std == 0:
+        return np.nan
+
+    return np.sum((values - mean)**3) / (len(values) * (std)**3)
+
+
+def calculate_pdf(values, bins=25):
+    """Calculate a histogram-based probability density function (pdf).
+
+    The density is normalized so that the total area under the histogram
+    is equal to 1.
     """
     counts, edges = np.histogram(values, bins=bins)
     widths = np.diff(edges)
@@ -14,57 +50,48 @@ def calculate_pdf(values, bins=20):
     return pdf, edges
 
 
-def calculate_cdf(values, bins=20):
-    """Return cumulative probabilities at histogram edges, starting at 0.
+def calculate_cdf(values, bins=25):
+    """Calculate a histogram-based cumulative distribution function.
 
-    Assumes finite, non-empty data and bins covering all observations.
+    The data are divided into bins, converted to probabilities,
+    and accumulated from left to right.
     """
     counts, edges = np.histogram(values, bins=bins)
     probabilities = counts / len(values)
-    cdf = np.concatenate(([0], np.cumsum(probabilities)))
+    cdf = np.cumsum(probabilities)
 
     return cdf, edges
 
 
-def calculate_average(values):
-    """Return the arithmetic mean of finite, non-empty numerical data."""
-    return np.sum(values) / len(values)
+def calculate_entropy(values, bins=25):
+    """Calculate the Shannon entropy of histogram porbabilities.
 
-
-def calculate_std(values):
-    """Return population standard deviation (divide by N, not N - 1)."""
-    values = np.asarray(values)
-    average = calculate_average(values)
-    variance = np.sum((values - average) ** 2) / len(values)
-
-    return np.sqrt(variance)
-
-
-def calculate_skewness(values):
-    """Calculate the skewness of numerical data.
-
-    Assumes finite, non-empty data. Constant data return NaN because
-    skewness is undefined when the standard deviation is zero.
-    """
-    values = np.asarray(values)
-    average = calculate_average(values)
-    std = calculate_std(values)
-
-    if std == 0:
-        return np.nan
-
-    return np.sum(((values - average) / std) ** 3) / len(values)
-
-
-def calculate_entropy(values, bins=20):
-    """Return histogram Shannon entropy in bits using logarithm base 2.
-
-    Zero probabilities are skipped because their contribution is 0.
-    Assumes finite, non-empty data and bins covering all observations.
-    Uses bin probabilities, not probability densities.
+    Base-2 log used, so the entropy is measured in bits.
+    Probabilities equal to 0 are excluded before calculating the logarithm.
     """
     counts, _ = np.histogram(values, bins=bins)
     probabilities = counts / len(values)
     probabilities = probabilities[probabilities > 0]
+    entropy = -np.sum(probabilities * np.log2(probabilities))
 
-    return -np.sum(probabilities * np.log2(probabilities))
+    return entropy
+
+def calculate_kl_divergence(p, q):
+    """Calculate KL divergence between two probability distributions.
+
+    A small epsilon is used when q is zero to avoid division by zero.
+    This slightly changes the original distribution.
+    """
+    epsilon = 1e-12
+    kl_divergence = 0
+
+    for p_i, q_i in zip(p, q):
+        if p_i == 0:
+            continue
+
+        if q_i == 0:
+            q_i = epsilon
+
+        kl_divergence += p_i * np.log2(p_i / q_i)
+
+    return kl_divergence

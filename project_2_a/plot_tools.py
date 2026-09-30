@@ -1,64 +1,74 @@
-from pathlib import Path
+"""Tools for plotting"""
 
-import matplotlib.pyplot as plt
 import numpy as np
 
+import matplotlib.pyplot as plt
 
-def save_figure(filename):
-    """Save the current figure in figures/ beside this file and close it."""
-    folder = Path(__file__).parent / "figures"
-    folder.mkdir(exist_ok=True)
-    plt.tight_layout()
-    plt.savefig(folder / filename)
+
+def plot_histogram(values, feature_name, unit, filename, bins=25):
+    """Plot and save a histogram for a numerical feature."""
+    plt.figure()
+    plt.hist(values, bins=bins)
+    plt.title(f"Histogram of {feature_name}")
+    plt.xlabel(f"{feature_name} [{unit}]")
+    plt.ylabel("Frequency")
+    plt.savefig(f"project_2_a_rebuild/figures/{filename}")
     plt.close()
 
 
-def plot_pdf(pdf, edges, feature, unit, filename):
-    """Plot a histogram density with labelled axes and save it."""
-    plt.figure()
-    plt.bar(edges[:-1], pdf, width=np.diff(edges), align="edge",
-            edgecolor="black")
-    plt.xlabel(f"{feature} ({unit})")
-    plt.ylabel(f"Probability density (1/({unit}))")
-    plt.title(feature)
-    save_figure(filename)
-
-
-def plot_cdf(cdf, edges, feature, unit, filename):
-    """Plot the cumulative distribution function and save the figure."""
-    plt.figure()
-    plt.plot(edges, cdf)
-    plt.xlabel(f"{feature} ({unit})")
-    plt.ylabel("Cumulative probability")
-    plt.ylim(0, 1.05)
-    plt.title(feature)
-    save_figure(filename)
-
-
-def plot_categories(values, feature, filename):
-    """Plot the number of observations in each category."""
+def plot_categories(values, feature_name, filename):
+    """Plot and save a frequency bar chart for a categorical feature."""
     categories, counts = np.unique(values, return_counts=True)
+
     plt.figure()
     plt.bar(categories, counts)
-    plt.xlabel(feature)
-    plt.ylabel("Number of observations")
-    save_figure(filename)
+    plt.title(f"Frequency of {feature_name}")
+    plt.xlabel(feature_name)
+    plt.ylabel("Frequency")
+    plt.savefig(f"project_2_a_rebuild/figures/{filename}")
+    plt.close()
 
 
 def plot_scatter(x, y, x_label, y_label, filename):
-    """Plot two numerical features together and save the figure."""
+    """Plot and save two numerical features in a scatter plot."""
     plt.figure()
-    plt.scatter(x, y, s=15, alpha=0.5)
+    plt.scatter(x, y)
     plt.xlabel(x_label)
     plt.ylabel(y_label)
-    save_figure(filename)
+    plt.savefig(f"project_2_a_rebuild/figures/{filename}")
+    plt.close()
 
 
-def plot_entropy(bin_numbers, entropies, feature, filename):
-    """Plot histogram entropy against the number of bins."""
+def plot_pdf(pdf, edges, feature_name, unit, filename):
+    """Plot and save a probability density function."""
+    widths = np.diff(edges)
+
     plt.figure()
-    plt.plot(bin_numbers, entropies, marker="o")
+    plt.bar(edges[:-1], pdf, width=widths, align="edge")
+    plt.xlabel(f"{feature_name} [{unit}]")
+    plt.ylabel("Probability density")
+    plt.title(f"PDF of {feature_name}")
+    plt.savefig(f"project_2_a_rebuild/figures/{filename}")
+    plt.close()
+
+
+def plot_cdf(cdf, edges, feature_name, unit, filename):
+    """Plot and save a cumulative distribution function."""
+    plt.figure()
+    plt.plot(edges[1:], cdf)
+    plt.xlabel(f"{feature_name} [{unit}]")
+    plt.ylabel("Cumulative probability")
+    plt.title(f"CDF of {feature_name}")
+    plt.savefig(f"project_2_a_rebuild/figures/{filename}")
+    plt.close()
+
+
+def plot_entropy(bin_numbers, entropy_values, feature_name, filename):
+    """Plot and save entropy as a function of the number of bins."""
+    plt.figure()
+    plt.plot(bin_numbers, entropy_values)
     plt.xlabel("Number of bins")
-    plt.ylabel("Entropy (bits)")
-    plt.title(feature)
-    save_figure(filename)
+    plt.ylabel("Entropy [bits]")
+    plt.title(f"Entropy vs number of bins for {feature_name}")
+    plt.savefig(f"project_2_a_rebuild/figures/{filename}")
+    plt.close()

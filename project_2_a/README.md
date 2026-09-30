@@ -24,14 +24,11 @@ Vibration, suction pressure and bearing temperature are generated independently 
 
 ## Task 4: Distributions
 
-(TASK 4 REDONE)
-## Number of bins
+### Number of bins
 
 I chose 25 bins for the histogram-based calculations. The course material emphasizes that coarse binning may hide distributional detail, while finer binning becomes more sensitive to the available sample size. With 500 observations, 25 bins gives a reasonable balance between resolution and stability.
 
 The effect of the number of bins on entropy will be examined separately by varying the bin count.
-
-
 
 ### Categorical variable
 
@@ -43,113 +40,6 @@ measurements.
 Instead, the number of observations in each category is counted and shown in a
 frequency bar chart.
 
-(UNDER HER ER OLD)
-
-
-
-I use 20 equally spaced bins for each numerical feature, covering that
-feature's observed range. With 500 observations, this is a simple compromise
-between showing the shape of the distributions and having too few
-observations in each bin. Some bins may still contain few or no observations.
-
-The probability density function (PDF) is based on the histogram counts and
-bin widths, and is normalised so that the total area is 1. The cumulative
-distribution function (CDF) is found by adding the bin probabilities from
-left to right.
-
-The standard deviation uses division by `N`. Skewness describes how asymmetric
-a distribution is. For constant data, skewness is undefined and the function
-returns `NaN`.
-
-Bearing temperature provides a clear example of a symmetric, normally
-distributed feature. Flow rate is also symmetric in theory, but its three
-groups produce several peaks. A symmetric distribution does not have to be
-a single normal distribution.
-
-Entropy is calculated from the bin probabilities using logarithm base 2, so
-the result is given in bits. Empty bins are skipped because their contribution
-to entropy is zero.
-
-`Operating mode` is categorical, so it is shown as a frequency bar chart
-instead of using numerical statistics such as mean and standard deviation.
-
-Entropy depends on the chosen number of bins. The vibration entropy is
-therefore also plotted for different numbers of bins to show how the result
-changes.
-
-## Task 5: What is entropy good for?
-
-The entropy values for the numerical features, using 20 bins, are:
-
-| Feature | Entropy (bits) |
-|---|---:|
-| Flow rate | 4.146 |
-| Vibration | 2.918 |
-| Suction pressure | 3.839 |
-| Discharge pressure | 4.130 |
-| Bearing temperature | 3.929 |
-
-These values use the generation order shown in the code: operating mode,
-flow rate, vibration, suction pressure, discharge pressure and bearing
-temperature, with `n=500` and seed `12`.
-
-`Suction pressure` is the almost constant feature. Its standard deviation is
-only about `0.0488` bar, but its entropy is still `3.839` bits. This happens
-because its 20 bins cover its own narrow range, so even small variations are
-spread over several bins. `Flow rate` has a standard deviation of about
-`17.013` m³/h and an entropy of `4.146` bits. The standard deviations have
-different units and should not be compared as if they measured the same
-physical quantity.
-
-If I had to choose between these two sensors for identifying operating mode
-in this simulation, I would keep the flow rate sensor. Flow depends on the
-operating mode, while suction pressure does not. This also shows that entropy
-does not directly measure the physical size of the variation or how useful
-a feature is for a particular question.
-
-An entropy of 0 means that all probability is in one bin. If that bin is
-already known, no new measurement is needed to predict it. If a sensor is
-known to be constant but its value is unknown, one measurement identifies
-the bin. However, observing identical values in a finite dataset does not
-prove that future measurements will always be the same.
-
-For vibration, the entropy is `2.918` bits. This describes a theoretical
-minimum average information requirement of about three binary questions
-per observation. An actual sequence of yes/no questions need not achieve
-exactly this average. For comparison, 20 equally likely bins would have
-entropy `log2(20)`, approximately `4.322` bits. The lower vibration entropy
-makes sense because the observations are concentrated in relatively few
-bins rather than being evenly distributed across all 20 bins.
-
-To compare entropy with standard deviation, I rescaled suction pressure by
-multiplying it by 1000 and kept flow rate unchanged. The suction pressure
-standard deviation changed from approximately `0.048787` to `48.787164`,
-which is a factor of 1000. Its entropy stayed the same at `3.839` bits.
-
-This result uses 20 bins covering the rescaled data's own range, so the bin
-edges also scale by 1000 and the bin probabilities stay the same. The same
-result would not necessarily hold if the original bin edges were kept fixed.
-Standard deviation depends on the physical scale of the values. Histogram
-entropy describes the probabilities of the chosen bins, rather than the
-physical size or unit of the variation.
-
-If I could keep only two numerical features for a general description of the
-simulated pump observations, I would keep `Flow rate` and `Vibration`. Flow
-shows the operating groups, while vibration describes a separate type of
-variation. In this simulation, vibration does not help predict discharge
-pressure, so this choice should not be interpreted as selecting the two
-best regression predictors.
-
-Entropy alone is not enough to choose features, because it does not show
-whether two features contain much of the same information or whether they
-are relevant to the intended use. For example, `Flow rate` and
-`Discharge pressure` are strongly related, so they contain some overlapping
-information. In regression, however, discharge pressure is the target and
-flow rate is a useful predictor; their relationship is then exactly what
-the model is intended to learn.
-
-
-(UNDER HER ER NY TASK 5)
 ## Task 5: What is entropy good for?
 
 The entropy values for the numerical features, using 25 bins, are:
@@ -254,53 +144,3 @@ information, so keeping both may give partly overlapping information.
 Entropy alone is therefore not enough for feature selection. It describes the
 uncertainty within each individual feature, but it does not tell us whether
 features are correlated or whether a feature is relevant to the intended use.
-
-## Test log
-
-During development, `data_tools.py` was checked using:
-
-    pylint .\project_2_a_rebuild\data_tools.py
-    pydocstyle .\project_2_a_rebuild\data_tools.py
-    pycodestyle .\project_2_a_rebuild\data_tools.py
-
-### Test run 1
-
-Pylint score: **1.11/10**
-
-The function was still under development. Most reported issues were related to formatting, including spacing, blank lines, indentation, long lines and docstring formatting.
-
-### Test run 2
-
-Pylint score: **8.89/10**
-
-After completing most of `synthetic_data()` and cleaning up the code, the score increased considerably. Remaining issues were mainly formatting and style warnings.
-
-### Test run 3
-
-Pylint score: **8.33/10**
-
-Further formatting changes were made. Remaining warnings included docstring formatting, indentation, spacing and line length.
-
-### Test run 4
-
-Pylint score: **7.22/10**
-
-The number of reported style issues was reduced, although the pylint score temporarily decreased. Remaining issues were mainly trailing whitespace and formatting.
-
-### Test run 5
-
-Pylint score: **8.33/10**
-
-Most remaining warnings were related to the function docstring and whitespace.
-
-### Latest test
-
-Pylint score: **10.00/10**
-
-The main code and pylint issues are now resolved.
-
-`pydocstyle` is also cleaned up after correcting the function docstring.
-
-A remaining `pycodestyle` warning (`W293`) reports whitespace on a blank line. This is only a formatting issue and does not affect the functionality of the program. Further cosmetic cleanup can be done later.
-
-At this stage, `synthetic_data()` is implemented and returns the generated pump dataset as a dictionary.

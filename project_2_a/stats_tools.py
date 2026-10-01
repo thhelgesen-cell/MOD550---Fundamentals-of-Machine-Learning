@@ -81,7 +81,8 @@ def calculate_kl_divergence(p, q):
     """Calculate KL divergence between two probability distributions.
 
     A small epsilon is used when q is zero to avoid division by zero.
-    This slightly changes the original distribution.
+    This makes the KL divergence finite, but slightly changes the original
+    distribution and therefore gives an approximate value.
     """
     epsilon = 1e-12
     kl_divergence = 0

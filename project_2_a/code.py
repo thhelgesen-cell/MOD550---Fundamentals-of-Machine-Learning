@@ -24,6 +24,21 @@ from plot_tools import (
     plot_pdf,
     plot_cdf,
     plot_entropy,
+    plot_clusters,
+    plot_observed_vs_predicted,
+    plot_residuals,
+)
+
+from model_tools import (
+    scale_features,
+    run_kmeans,
+    run_gmm,
+    compare_with_known_groups,
+    split_regression_data,
+    fit_linear_regression,
+    predict_linear_regression,
+    evaluate_regression,
+    baseline_predictions,
 )
 
 
@@ -189,6 +204,366 @@ def main():
 
         print(f"{feature}: {kl_gaussian:.3f} bits")
 
+    # Task 8: Clustering
+
+    clustering_data = np.column_stack(
+        (
+            dataset["flow_rate"],
+            dataset["discharge_pressure"],
+        )
+    )
+
+    scaled_clustering_data, _ = scale_features(
+        clustering_data
+    )
+
+    kmeans_model, kmeans_labels, kmeans_results = run_kmeans(
+        scaled_clustering_data,
+        n_clusters=3,
+    )
+
+    gmm_model, gmm_labels, gmm_results = run_gmm(
+        scaled_clustering_data,
+        n_clusters=3,
+    )
+
+    kmeans_ari = compare_with_known_groups(
+        kmeans_labels,
+        dataset["operating_mode"],
+    )
+
+    gmm_ari = compare_with_known_groups(
+        gmm_labels,
+        dataset["operating_mode"],
+    )
+
+    print()
+    print("Task 8: Clustering")
+    print()
+
+    print("K-means")
+    print("Cluster sizes:", kmeans_results["cluster_sizes"])
+    print(
+        "Silhouette score:",
+        round(kmeans_results["silhouette_score"], 3)
+    )
+    print(
+        "Adjusted Rand Index:",
+        round(kmeans_ari, 3)
+    )
+    print()
+
+    print("Gaussian Mixture Model")
+    print("Cluster sizes:", gmm_results["cluster_sizes"])
+    print(
+        "Silhouette score:",
+        round(gmm_results["silhouette_score"], 3)
+    )
+    print(
+        "Adjusted Rand Index:",
+        round(gmm_ari, 3)
+    )
+    print()
+
+    plot_clusters(
+        dataset["flow_rate"],
+        dataset["discharge_pressure"],
+        kmeans_labels,
+        "Flow rate [m³/h]",
+        "Discharge pressure [bar]",
+        "K-means clustering",
+        "kmeans_clusters.png",
+    )
+
+    plot_clusters(
+        dataset["flow_rate"],
+        dataset["discharge_pressure"],
+        gmm_labels,
+        "Flow rate [m³/h]",
+        "Discharge pressure [bar]",
+        "GMM clustering",
+        "gmm_clusters.png",
+    )
+
+    # Task 8: Deliberately bad clustering
+
+    bad_clustering_data = np.column_stack(
+        (
+            dataset["flow_rate"],
+            dataset["suction_pressure"] * 1000,
+        )
+    )
+
+    _, bad_labels, bad_results = run_kmeans(
+        bad_clustering_data,
+        n_clusters=3,
+    )
+
+    bad_ari = compare_with_known_groups(
+        bad_labels,
+        dataset["operating_mode"],
+    )
+
+    print("Deliberately bad clustering")
+    print("Cluster sizes:", bad_results["cluster_sizes"])
+    print(
+        "Silhouette score:",
+        round(bad_results["silhouette_score"], 3)
+    )
+    print(
+        "Adjusted Rand Index:",
+        round(bad_ari, 3)
+    )
+
+    plot_clusters(
+        dataset["flow_rate"],
+        dataset["suction_pressure"],
+        bad_labels,
+        "Flow rate [m³/h]",
+        "Suction pressure [bar]",
+        "Deliberately bad clustering",
+        "bad_clustering.png",
+    )
+
+    # Task 9: Linear regression
+
+    regression_data = np.column_stack(
+        (
+            dataset["flow_rate"],
+            dataset["bearing_temperature"],
+        )
+    )
+
+    target = dataset["discharge_pressure"]
+
+    (
+        data_train,
+        data_validation,
+        data_test,
+        target_train,
+        target_validation,
+        target_test,
+    ) = split_regression_data(
+        regression_data,
+        target,
+    )
+
+    # Sensible model:
+    # flow rate predicts discharge pressure.
+
+    flow_train = data_train[:, 0].reshape(-1, 1)
+    flow_validation = data_validation[:, 0].reshape(-1, 1)
+    flow_test = data_test[:, 0].reshape(-1, 1)
+
+    sensible_model = fit_linear_regression(
+        flow_train,
+        target_train,
+    )
+
+    sensible_validation_predictions = predict_linear_regression(
+        sensible_model,
+        flow_validation,
+    )
+
+    sensible_validation_results = evaluate_regression(
+        target_validation,
+        sensible_validation_predictions,
+    )
+
+    # Baseline model:
+    # always predicts the mean discharge pressure from the training data.
+
+    baseline_validation_predictions = baseline_predictions(
+        target_train,
+        len(target_validation),
+    )
+
+    baseline_validation_results = evaluate_regression(
+        target_validation,
+        baseline_validation_predictions,
+    )
+
+    # Deliberately wrong model:
+    # bearing temperature was generated independently of discharge pressure.
+
+    temperature_train = data_train[:, 1].reshape(-1, 1)
+    temperature_validation = data_validation[:, 1].reshape(-1, 1)
+    temperature_test = data_test[:, 1].reshape(-1, 1)
+
+    wrong_model = fit_linear_regression(
+        temperature_train,
+        target_train,
+    )
+
+    wrong_validation_predictions = predict_linear_regression(
+        wrong_model,
+        temperature_validation,
+    )
+
+    wrong_validation_results = evaluate_regression(
+        target_validation,
+        wrong_validation_predictions,
+    )
+
+    print()
+    print("Task 9: Linear regression")
+    print()
+
+    print("Validation results")
+    print()
+
+    print("Sensible model")
+    print(
+        f"Coefficient: {sensible_model.coef_[0]:.4f} "
+        "bar per (m³/h)"
+    )
+    print(
+        f"Intercept: {sensible_model.intercept_:.4f} bar"
+    )
+    print(
+        f"MAE: {sensible_validation_results['mae']:.4f} bar"
+    )
+    print(
+        f"RMSE: {sensible_validation_results['rmse']:.4f} bar"
+    )
+    print(
+        f"R-squared: "
+        f"{sensible_validation_results['r_squared']:.4f}"
+    )
+    print()
+
+    print("Baseline")
+    print(
+        f"MAE: {baseline_validation_results['mae']:.4f} bar"
+    )
+    print(
+        f"RMSE: {baseline_validation_results['rmse']:.4f} bar"
+    )
+    print(
+        f"R-squared: "
+        f"{baseline_validation_results['r_squared']:.4f}"
+    )
+    print()
+
+    print("Deliberately wrong model")
+    print(
+        f"Coefficient: {wrong_model.coef_[0]:.4f} bar/°C"
+    )
+    print(
+        f"Intercept: {wrong_model.intercept_:.4f} bar"
+    )
+    print(
+        f"MAE: {wrong_validation_results['mae']:.4f} bar"
+    )
+    print(
+        f"RMSE: {wrong_validation_results['rmse']:.4f} bar"
+    )
+    print(
+        f"R-squared: "
+        f"{wrong_validation_results['r_squared']:.4f}"
+    )
+    print()
+
+    # Final test set
+
+    sensible_test_predictions = predict_linear_regression(
+        sensible_model,
+        flow_test,
+    )
+
+    sensible_test_results = evaluate_regression(
+        target_test,
+        sensible_test_predictions,
+    )
+
+    baseline_test_predictions = baseline_predictions(
+        target_train,
+        len(target_test),
+    )
+
+    baseline_test_results = evaluate_regression(
+        target_test,
+        baseline_test_predictions,
+    )
+
+    wrong_test_predictions = predict_linear_regression(
+        wrong_model,
+        temperature_test,
+    )
+
+    wrong_test_results = evaluate_regression(
+        target_test,
+        wrong_test_predictions,
+    )
+
+    print("Final test results")
+    print()
+
+    print("Sensible model")
+    print(
+        f"MAE: {sensible_test_results['mae']:.4f} bar"
+    )
+    print(
+        f"RMSE: {sensible_test_results['rmse']:.4f} bar"
+    )
+    print(
+        f"R-squared: "
+        f"{sensible_test_results['r_squared']:.4f}"
+    )
+    print()
+
+    print("Baseline")
+    print(
+        f"MAE: {baseline_test_results['mae']:.4f} bar"
+    )
+    print(
+        f"RMSE: {baseline_test_results['rmse']:.4f} bar"
+    )
+    print(
+        f"R-squared: "
+        f"{baseline_test_results['r_squared']:.4f}"
+    )
+    print()
+
+    print("Deliberately wrong model")
+    print(
+        f"MAE: {wrong_test_results['mae']:.4f} bar"
+    )
+    print(
+        f"RMSE: {wrong_test_results['rmse']:.4f} bar"
+    )
+    print(
+        f"R-squared: "
+        f"{wrong_test_results['r_squared']:.4f}"
+    )
+
+    plot_observed_vs_predicted(
+        target_test,
+        sensible_test_predictions,
+        "Sensible model: observed vs predicted",
+        "sensible_observed_vs_predicted.png",
+    )
+
+    plot_residuals(
+        sensible_test_predictions,
+        target_test,
+        "Sensible model: residuals",
+        "sensible_residuals.png",
+    )
+
+    plot_observed_vs_predicted(
+        target_test,
+        wrong_test_predictions,
+        "Wrong model: observed vs predicted",
+        "wrong_observed_vs_predicted.png",
+    )
+
+    plot_residuals(
+        wrong_test_predictions,
+        target_test,
+        "Wrong model: residuals",
+        "wrong_residuals.png",
+    )
 
 if __name__ == "__main__":
     main()

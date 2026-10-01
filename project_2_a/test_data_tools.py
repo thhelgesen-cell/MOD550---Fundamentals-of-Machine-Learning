@@ -43,7 +43,7 @@ def test_nan():
 
     assert not report["valid"]
 
-
+# Task 3, also used in task 10
 def test_impossible_value():
     """Test that an impossible numerical value is detected."""
     dataset = synthetic_data()

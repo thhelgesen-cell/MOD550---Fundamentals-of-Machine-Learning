@@ -28,10 +28,7 @@ def scale_features(data):
 
 def evaluate_clustering(data, labels):
     """Calculate cluster sizes, noise points and silhouette score."""
-    unique_labels, counts = np.unique(
-        labels,
-        return_counts=True
-    )
+    unique_labels, counts = np.unique(labels, return_counts=True)
 
     cluster_sizes = {}
 
@@ -45,17 +42,11 @@ def evaluate_clustering(data, labels):
     if -1 in unique_labels:
         number_of_clusters -= 1
 
-    if number_of_clusters < 2:
-        silhouette = None
-
-    elif number_of_clusters >= len(data):
+    if number_of_clusters < 2 or number_of_clusters >= len(data):
         silhouette = None
 
     else:
-        silhouette = silhouette_score(
-            data,
-            labels
-        )
+        silhouette = silhouette_score(data, labels)
 
     results = {
         "cluster_sizes": cluster_sizes,
@@ -69,17 +60,12 @@ def evaluate_clustering(data, labels):
 def run_kmeans(data, n_clusters=3, random_state=12):
     """Fit k-means and return model, labels and evaluation results."""
     model = KMeans(
-        n_clusters=n_clusters,
-        random_state=random_state,
-        n_init=10,
+        n_clusters=n_clusters, random_state=random_state, n_init=10,
     )
 
     labels = model.fit_predict(data)
 
-    results = evaluate_clustering(
-        data,
-        labels
-    )
+    results = evaluate_clustering(data, labels)
 
     return model, labels, results
 
@@ -94,42 +80,27 @@ def run_gmm(data, n_clusters=3, random_state=12):
 
     labels = model.fit_predict(data)
 
-    results = evaluate_clustering(
-        data,
-        labels
-    )
+    results = evaluate_clustering(data, labels)
 
     return model, labels, results
 
 
 def compare_with_known_groups(labels, known_groups):
     """Compare cluster labels with the known generated groups."""
-    return adjusted_rand_score(
-        known_groups,
-        labels
-    )
+    return adjusted_rand_score(known_groups, labels)
 
 # Task 9: Linear regression
 
 
-def split_regression_data(
-        data,
-        target,
-        random_state=12):
+def split_regression_data(data, target, random_state=12):
     """Split regression data into training, validation and test sets."""
     data_temp, data_test, target_temp, target_test = train_test_split(
-        data,
-        target,
-        test_size=0.20,
-        random_state=random_state,
+        data, target, test_size=0.20, random_state=random_state,
     )
 
     data_train, data_validation, target_train, target_validation = (
         train_test_split(
-            data_temp,
-            target_temp,
-            test_size=0.25,
-            random_state=random_state,
+            data_temp, target_temp, test_size=0.25, random_state=random_state,
         )
     )
 
@@ -147,42 +118,26 @@ def fit_linear_regression(x_train, y_train):
     """Fit and return an ordinary least-squares linear regression model."""
     model = LinearRegression()
 
-    model.fit(
-        x_train,
-        y_train
-    )
+    model.fit(x_train, y_train)
 
     return model
 
 
 def predict_linear_regression(model, x):
     """Predict target values using a fitted linear regression model."""
-    predictions = model.predict(x)
-
-    return predictions
+    return model.predict(x)
 
 
 def evaluate_regression(y_true, y_predicted):
     """Calculate MAE, RMSE and R-squared for regression predictions."""
-    mae = mean_absolute_error(
-        y_true,
-        y_predicted
-    )
+    mae = mean_absolute_error(y_true, y_predicted)
 
-    rmse = np.sqrt(
-        mean_squared_error(
-            y_true,
-            y_predicted
-        )
-    )
+    rmse = np.sqrt(mean_squared_error(y_true, y_predicted))
 
     if len(y_true) < 2:
         r_squared = None
     else:
-        r_squared = r2_score(
-            y_true,
-            y_predicted
-        )
+        r_squared = r2_score(y_true, y_predicted)
 
     results = {
         "mae": mae,
@@ -197,9 +152,4 @@ def baseline_predictions(y_train, number_of_predictions):
     """Predict the training-target mean for every observation."""
     training_mean = np.mean(y_train)
 
-    predictions = np.full(
-        number_of_predictions,
-        training_mean
-    )
-
-    return predictions
+    return np.full(number_of_predictions, training_mean)

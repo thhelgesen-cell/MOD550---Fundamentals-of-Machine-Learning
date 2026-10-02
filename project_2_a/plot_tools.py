@@ -76,22 +76,11 @@ def plot_entropy(bin_numbers, entropy_values, feature_name, filename):
 
 # Task 8: Clustering
 
-def plot_clusters(
-        x,
-        y,
-        labels,
-        x_label,
-        y_label,
-        title,
-        filename):
+def plot_clusters(x, y, labels, x_label, y_label, title, filename):
     """Plot observations coloured by cluster label."""
     plt.figure()
 
-    plt.scatter(
-        x,
-        y,
-        c=labels
-    )
+    plt.scatter(x, y, c=labels)
 
     plt.xlabel(x_label)
     plt.ylabel(y_label)
@@ -103,33 +92,17 @@ def plot_clusters(
 
 # Task 9: Linear regression
 
-def plot_observed_vs_predicted(
-        observed,
-        predicted,
-        title,
-        filename):
+def plot_observed_vs_predicted(observed, predicted, title, filename):
     """Plot observed values against predicted values."""
     plt.figure()
 
-    plt.scatter(
-        observed,
-        predicted
-    )
+    plt.scatter(observed, predicted)
 
-    minimum = min(
-        np.min(observed),
-        np.min(predicted)
-    )
+    minimum = min(np.min(observed), np.min(predicted))
 
-    maximum = max(
-        np.max(observed),
-        np.max(predicted)
-    )
+    maximum = max(np.max(observed), np.max(predicted))
 
-    plt.plot(
-        [minimum, maximum],
-        [minimum, maximum]
-    )
+    plt.plot([minimum, maximum], [minimum, maximum])
 
     plt.xlabel("Observed discharge pressure [bar]")
     plt.ylabel("Predicted discharge pressure [bar]")
@@ -139,24 +112,15 @@ def plot_observed_vs_predicted(
     plt.close()
 
 
-def plot_residuals(
-        predicted,
-        observed,
-        title,
-        filename):
+def plot_residuals(predicted, observed, title, filename):
     """Plot regression residuals against predicted values."""
     residuals = observed - predicted
 
     plt.figure()
 
-    plt.scatter(
-        predicted,
-        residuals
-    )
+    plt.scatter(predicted, residuals)
 
-    plt.axhline(
-        y=0
-    )
+    plt.axhline(y=0)
 
     plt.xlabel("Predicted discharge pressure [bar]")
     plt.ylabel("Residual [bar]")

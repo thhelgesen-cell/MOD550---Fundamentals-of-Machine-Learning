@@ -15,7 +15,6 @@ project_root = project_b.parent
 sys.path.insert(0, str(project_root))
 os.chdir(project_b)
 
-
 from project_2_a.data_tools import check_data
 
 from project_2_a.stats_tools import (
@@ -52,7 +51,6 @@ from project_2_a.model_tools import (
     baseline_predictions,
 )
 
-
 # Task 12: Download real-world data
 
 data = download_data()
@@ -83,20 +81,13 @@ valid_ranges = {
     "NOX": (25.90, 119.91)
 }
 
-report = check_data(
-    data,
-    expected_columns,
-    valid_ranges
-)
+report = check_data(data, expected_columns, valid_ranges)
 
 print(report)
 
 duplicate_count = data.duplicated().sum()
 
-print(
-    f"Number of duplicate observations: "
-    f"{duplicate_count}"
-)
+print(f"Number of duplicate observations: {duplicate_count}")
 
 
 # Task 12: Distribution statistics
@@ -125,23 +116,11 @@ for column, (feature_name, unit) in features.items():
     skewness = calculate_skewness(values)
     entropy = calculate_entropy(values, bins=25)
 
-    pdf, pdf_edges = calculate_pdf(
-        values,
-        bins=25
-    )
+    pdf, pdf_edges = calculate_pdf(values, bins=25)
 
-    cdf, cdf_edges = calculate_cdf(
-        values,
-        bins=25
-    )
+    cdf, cdf_edges = calculate_cdf(values, bins=25)
 
-    statistics.append([
-        column,
-        mean,
-        std,
-        skewness,
-        entropy
-    ])
+    statistics.append([column, mean, std, skewness, entropy])
 
     plot_histogram(
         values,
@@ -151,21 +130,9 @@ for column, (feature_name, unit) in features.items():
         bins=25
     )
 
-    plot_pdf(
-        pdf,
-        pdf_edges,
-        feature_name,
-        unit,
-        f"{column}_pdf.png"
-    )
+    plot_pdf(pdf, pdf_edges, feature_name, unit, f"{column}_pdf.png")
 
-    plot_cdf(
-        cdf,
-        cdf_edges,
-        feature_name,
-        unit,
-        f"{column}_cdf.png"
-    )
+    plot_cdf(cdf, cdf_edges, feature_name, unit, f"{column}_cdf.png")
 
 
 print("\nDistribution statistics")
@@ -190,11 +157,7 @@ for row in statistics:
 
 # Year is treated as a discrete time variable
 
-plot_categories(
-    data["year"].to_numpy(),
-    "Year",
-    "year_frequency.png"
-)
+plot_categories(data["year"].to_numpy(), "Year", "year_frequency.png")
 
 
 # Task 12: Two-dimensional plot
@@ -215,65 +178,33 @@ entropy_values = []
 
 for bins in bin_numbers:
     entropy_values.append(
-        calculate_entropy(
-            data["AT"].to_numpy(),
-            bins=bins
-        )
+        calculate_entropy(data["AT"].to_numpy(), bins=bins)
     )
 
 plot_entropy(
-    bin_numbers,
-    entropy_values,
-    "Ambient temperature",
-    "AT_entropy_bins.png"
+    bin_numbers, entropy_values, "Ambient temperature", "AT_entropy_bins.png"
 )
 
 
 # Task 12: KL divergence between two real distributions
 
-at_standardized = standardize(
-    data["AT"].to_numpy()
-)
+at_standardized = standardize(data["AT"].to_numpy())
 
-ap_standardized = standardize(
-    data["AP"].to_numpy()
-)
+ap_standardized = standardize(data["AP"].to_numpy())
 
-minimum = min(
-    np.min(at_standardized),
-    np.min(ap_standardized)
-)
+minimum = min(np.min(at_standardized), np.min(ap_standardized))
 
-maximum = max(
-    np.max(at_standardized),
-    np.max(ap_standardized)
-)
+maximum = max(np.max(at_standardized), np.max(ap_standardized))
 
-common_edges = np.linspace(
-    minimum,
-    maximum,
-    26
-)
+common_edges = np.linspace(minimum, maximum, 26)
 
-at_probabilities = histogram_probabilities(
-    at_standardized,
-    common_edges
-)
+at_probabilities = histogram_probabilities(at_standardized, common_edges)
 
-ap_probabilities = histogram_probabilities(
-    ap_standardized,
-    common_edges
-)
+ap_probabilities = histogram_probabilities(ap_standardized, common_edges)
 
-kl_at_ap = calculate_kl_divergence(
-    at_probabilities,
-    ap_probabilities
-)
+kl_at_ap = calculate_kl_divergence(at_probabilities, ap_probabilities)
 
-kl_ap_at = calculate_kl_divergence(
-    ap_probabilities,
-    at_probabilities
-)
+kl_ap_at = calculate_kl_divergence(ap_probabilities, at_probabilities)
 
 print("\nKL divergence between real distributions")
 print(f"AT -> AP: {kl_at_ap:.3f} bits")
@@ -289,96 +220,56 @@ for column in features:
 
     standardized_values = standardize(values)
 
-    _, bin_edges = np.histogram(
-        standardized_values,
-        bins=25
-    )
+    _, bin_edges = np.histogram(standardized_values, bins=25)
 
     data_probabilities = histogram_probabilities(
-        standardized_values,
-        bin_edges
+        standardized_values, bin_edges
     )
 
     gaussian_probability_values = gaussian_probabilities(
-        bin_edges,
-        mean=0,
-        std=1
+        bin_edges, mean=0, std=1
     )
 
     kl_divergence = calculate_kl_divergence(
-        data_probabilities,
-        gaussian_probability_values
+        data_probabilities, gaussian_probability_values
     )
 
-    kl_results.append([
-        column,
-        kl_divergence
-    ])
+    kl_results.append([column, kl_divergence])
 
 
 print("\nKL divergence from a Gaussian distribution")
 
-print(
-    f"{'Feature':<10}"
-    f"{'KL divergence [bits]':>22}"
-)
+print(f"{'Feature':<10}{'KL divergence [bits]':>22}")
 
 for row in kl_results:
-    print(
-        f"{row[0]:<10}"
-        f"{row[1]:>22.3f}"
-    )
+    print(f"{row[0]:<10}{row[1]:>22.3f}")
 
 
 # Task 12: Sensible clustering
 
-clustering_features = data[
-    ["GTEP", "TIT", "CDP"]
-].to_numpy()
+clustering_features = data[["GTEP", "TIT", "CDP"]].to_numpy()
 
-scaled_clustering_features, _ = scale_features(
-    clustering_features
-)
+scaled_clustering_features, _ = scale_features(clustering_features)
 
 _, kmeans_labels, kmeans_results = run_kmeans(
-    scaled_clustering_features,
-    n_clusters=3
+    scaled_clustering_features, n_clusters=3
 )
 
 _, gmm_labels, gmm_results = run_gmm(
-    scaled_clustering_features,
-    n_clusters=3
+    scaled_clustering_features, n_clusters=3
 )
 
 print("\nClustering results")
 
 print("KMeans")
-print(
-    f"Cluster sizes: "
-    f"{kmeans_results['cluster_sizes']}"
-)
-print(
-    f"Noise points: "
-    f"{kmeans_results['noise_points']}"
-)
-print(
-    f"Silhouette score: "
-    f"{kmeans_results['silhouette_score']:.3f}"
-)
+print(f"Cluster sizes: {kmeans_results['cluster_sizes']}")
+print(f"Noise points: {kmeans_results['noise_points']}")
+print(f"Silhouette score: {kmeans_results['silhouette_score']:.3f}")
 
 print("\nGMM")
-print(
-    f"Cluster sizes: "
-    f"{gmm_results['cluster_sizes']}"
-)
-print(
-    f"Noise points: "
-    f"{gmm_results['noise_points']}"
-)
-print(
-    f"Silhouette score: "
-    f"{gmm_results['silhouette_score']:.3f}"
-)
+print(f"Cluster sizes: {gmm_results['cluster_sizes']}")
+print(f"Noise points: {gmm_results['noise_points']}")
+print(f"Silhouette score: {gmm_results['silhouette_score']:.3f}")
 
 plot_clusters(
     data["GTEP"].to_numpy(),
@@ -409,19 +300,12 @@ bad_clustering_features = np.column_stack([
 ])
 
 _, bad_kmeans_labels, bad_kmeans_results = run_kmeans(
-    bad_clustering_features,
-    n_clusters=3
+    bad_clustering_features, n_clusters=3
 )
 
 print("\nDeliberately bad clustering")
-print(
-    f"Cluster sizes: "
-    f"{bad_kmeans_results['cluster_sizes']}"
-)
-print(
-    f"Silhouette score: "
-    f"{bad_kmeans_results['silhouette_score']:.3f}"
-)
+print(f"Cluster sizes: {bad_kmeans_results['cluster_sizes']}")
+print(f"Silhouette score: {bad_kmeans_results['silhouette_score']:.3f}")
 
 plot_clusters(
     data["AT"].to_numpy(),
@@ -437,19 +321,10 @@ plot_clusters(
 # Task 12: Linear regression
 
 regression_features = [
-    "AT",
-    "AP",
-    "AH",
-    "AFDP",
-    "GTEP",
-    "TIT",
-    "TAT",
-    "CDP"
+    "AT", "AP", "AH", "AFDP", "GTEP", "TIT", "TAT", "CDP"
 ]
 
-regression_data = data[
-    regression_features
-].to_numpy()
+regression_data = data[regression_features].to_numpy()
 
 target = data["TEY"].to_numpy()
 
@@ -460,65 +335,37 @@ target = data["TEY"].to_numpy()
     target_train,
     target_validation,
     target_test
-) = split_regression_data(
-    regression_data,
-    target
-)
+) = split_regression_data(regression_data, target)
 
-regression_model = fit_linear_regression(
-    data_train,
-    target_train
-)
+regression_model = fit_linear_regression(data_train, target_train)
 
 validation_predictions = predict_linear_regression(
-    regression_model,
-    data_validation
+    regression_model, data_validation
 )
 
 validation_results = evaluate_regression(
-    target_validation,
-    validation_predictions
+    target_validation, validation_predictions
 )
 
 baseline_validation_predictions = baseline_predictions(
-    target_train,
-    len(target_validation)
+    target_train, len(target_validation)
 )
 
 baseline_validation_results = evaluate_regression(
-    target_validation,
-    baseline_validation_predictions
+    target_validation, baseline_validation_predictions
 )
 
 print("\nRegression validation results")
 
 print("Linear regression")
-print(
-    f"MAE: "
-    f"{validation_results['mae']:.3f}"
-)
-print(
-    f"RMSE: "
-    f"{validation_results['rmse']:.3f}"
-)
-print(
-    f"R-squared: "
-    f"{validation_results['r_squared']:.3f}"
-)
+print(f"MAE: {validation_results['mae']:.3f}")
+print(f"RMSE: {validation_results['rmse']:.3f}")
+print(f"R-squared: {validation_results['r_squared']:.3f}")
 
 print("\nTraining-mean baseline")
-print(
-    f"MAE: "
-    f"{baseline_validation_results['mae']:.3f}"
-)
-print(
-    f"RMSE: "
-    f"{baseline_validation_results['rmse']:.3f}"
-)
-print(
-    f"R-squared: "
-    f"{baseline_validation_results['r_squared']:.3f}"
-)
+print(f"MAE: {baseline_validation_results['mae']:.3f}")
+print(f"RMSE: {baseline_validation_results['rmse']:.3f}")
+print(f"R-squared: {baseline_validation_results['r_squared']:.3f}")
 
 print("\nRegression coefficients")
 
@@ -526,22 +373,14 @@ for feature, coefficient in zip(
         regression_features,
         regression_model.coef_
 ):
-    print(
-        f"{feature}: "
-        f"{coefficient:.4f}"
-    )
+    print(f"{feature}: {coefficient:.4f}")
 
-print(
-    f"Intercept: "
-    f"{regression_model.intercept_:.4f}"
-)
+print(f"Intercept: {regression_model.intercept_:.4f}")
 
 
 # Task 12: Deliberately bad regression
 
-bad_regression_data = data[
-    ["year"]
-].to_numpy()
+bad_regression_data = data[["year"]].to_numpy()
 
 (
     bad_data_train,
@@ -550,117 +389,65 @@ bad_regression_data = data[
     bad_target_train,
     bad_target_validation,
     bad_target_test
-) = split_regression_data(
-    bad_regression_data,
-    target
-)
+) = split_regression_data(bad_regression_data, target)
 
 bad_regression_model = fit_linear_regression(
-    bad_data_train,
-    bad_target_train
+    bad_data_train, bad_target_train
 )
 
 bad_validation_predictions = predict_linear_regression(
-    bad_regression_model,
-    bad_data_validation
+    bad_regression_model, bad_data_validation
 )
 
 bad_validation_results = evaluate_regression(
-    bad_target_validation,
-    bad_validation_predictions
+    bad_target_validation, bad_validation_predictions
 )
 
 print("\nDeliberately bad regression validation results")
 
-print(
-    f"MAE: "
-    f"{bad_validation_results['mae']:.3f}"
-)
-print(
-    f"RMSE: "
-    f"{bad_validation_results['rmse']:.3f}"
-)
-print(
-    f"R-squared: "
-    f"{bad_validation_results['r_squared']:.3f}"
-)
+print(f"MAE: {bad_validation_results['mae']:.3f}")
+print(f"RMSE: {bad_validation_results['rmse']:.3f}")
+print(f"R-squared: {bad_validation_results['r_squared']:.3f}")
 
 
 # Task 12: Final held-out test evaluation
 
-test_predictions = predict_linear_regression(
-    regression_model,
-    data_test
-)
+test_predictions = predict_linear_regression(regression_model, data_test)
 
-test_results = evaluate_regression(
-    target_test,
-    test_predictions
-)
+test_results = evaluate_regression(target_test, test_predictions)
 
 baseline_test_predictions = baseline_predictions(
-    target_train,
-    len(target_test)
+    target_train, len(target_test)
 )
 
 baseline_test_results = evaluate_regression(
-    target_test,
-    baseline_test_predictions
+    target_test, baseline_test_predictions
 )
 
 bad_test_predictions = predict_linear_regression(
-    bad_regression_model,
-    bad_data_test
+    bad_regression_model, bad_data_test
 )
 
 bad_test_results = evaluate_regression(
-    bad_target_test,
-    bad_test_predictions
+    bad_target_test, bad_test_predictions
 )
 
 print("\nFinal test results")
 
 print("Linear regression")
-print(
-    f"MAE: "
-    f"{test_results['mae']:.3f}"
-)
-print(
-    f"RMSE: "
-    f"{test_results['rmse']:.3f}"
-)
-print(
-    f"R-squared: "
-    f"{test_results['r_squared']:.3f}"
-)
+print(f"MAE: {test_results['mae']:.3f}")
+print(f"RMSE: {test_results['rmse']:.3f}")
+print(f"R-squared: {test_results['r_squared']:.3f}")
 
 print("\nTraining-mean baseline")
-print(
-    f"MAE: "
-    f"{baseline_test_results['mae']:.3f}"
-)
-print(
-    f"RMSE: "
-    f"{baseline_test_results['rmse']:.3f}"
-)
-print(
-    f"R-squared: "
-    f"{baseline_test_results['r_squared']:.3f}"
-)
+print(f"MAE: {baseline_test_results['mae']:.3f}")
+print(f"RMSE: {baseline_test_results['rmse']:.3f}")
+print(f"R-squared: {baseline_test_results['r_squared']:.3f}")
 
 print("\nDeliberately bad regression")
-print(
-    f"MAE: "
-    f"{bad_test_results['mae']:.3f}"
-)
-print(
-    f"RMSE: "
-    f"{bad_test_results['rmse']:.3f}"
-)
-print(
-    f"R-squared: "
-    f"{bad_test_results['r_squared']:.3f}"
-)
+print(f"MAE: {bad_test_results['mae']:.3f}")
+print(f"RMSE: {bad_test_results['rmse']:.3f}")
+print(f"R-squared: {bad_test_results['r_squared']:.3f}")
 
 
 # Task 12: Regression plots

@@ -66,38 +66,15 @@ def main():
         skewness = calculate_skewness(values)
         entropy = calculate_entropy(values)
 
-        statistics.append([
-            feature,
-            mean,
-            std,
-            skewness,
-            entropy
-        ])
+        statistics.append([feature, mean, std, skewness, entropy])
 
-        plot_histogram(
-            values,
-            feature,
-            unit,
-            feature + "_histogram.png"
-        )
+        plot_histogram(values, feature, unit, feature + "_histogram.png")
 
         pdf, edges = calculate_pdf(values)
-        plot_pdf(
-            pdf,
-            edges,
-            feature,
-            unit,
-            feature + "_pdf.png"
-        )
+        plot_pdf(pdf, edges, feature, unit, feature + "_pdf.png")
 
         cdf, edges = calculate_cdf(values)
-        plot_cdf(
-            cdf,
-            edges,
-            feature,
-            unit,
-            feature + "_cdf.png"
-        )
+        plot_cdf(cdf, edges, feature, unit, feature + "_cdf.png")
 
     print("Feature statistics")
     print()
@@ -142,17 +119,11 @@ def main():
 
     for number in bin_numbers:
         entropy_values.append(
-            calculate_entropy(
-                dataset["vibration"],
-                bins=number
-            )
+            calculate_entropy(dataset["vibration"], bins=number)
         )
 
     plot_entropy(
-        bin_numbers,
-        entropy_values,
-        "Vibration",
-        "vibration_entropy_bins.png"
+        bin_numbers, entropy_values, "Vibration", "vibration_entropy_bins.png"
     )
 
     # Task 6: KL divergence
@@ -163,36 +134,24 @@ def main():
     flow_standardized = standardize(flow_rate)
     vibration_standardized = standardize(vibration)
 
-    minimum = min(
-        np.min(flow_standardized),
-        np.min(vibration_standardized)
-    )
+    minimum = min(np.min(flow_standardized), np.min(vibration_standardized))
 
-    maximum = max(
-        np.max(flow_standardized),
-        np.max(vibration_standardized)
-    )
+    maximum = max(np.max(flow_standardized), np.max(vibration_standardized))
 
     bin_edges = np.linspace(minimum, maximum, 26)
 
-    flow_probabilities = histogram_probabilities(
-        flow_standardized,
-        bin_edges
-    )
+    flow_probabilities = histogram_probabilities(flow_standardized, bin_edges)
 
     vibration_probabilities = histogram_probabilities(
-        vibration_standardized,
-        bin_edges
+        vibration_standardized, bin_edges
     )
 
     flow_to_vibration = calculate_kl_divergence(
-        flow_probabilities,
-        vibration_probabilities
+        flow_probabilities, vibration_probabilities
     )
 
     vibration_to_flow = calculate_kl_divergence(
-        vibration_probabilities,
-        flow_probabilities
+        vibration_probabilities, flow_probabilities
     )
 
     print("KL divergence")
@@ -212,21 +171,11 @@ def main():
 
         _, edges = np.histogram(values, bins=25)
 
-        feature_probabilities = histogram_probabilities(
-            values,
-            edges
-        )
+        feature_probabilities = histogram_probabilities(values, edges)
 
-        gaussian = gaussian_probabilities(
-            edges,
-            mean,
-            std
-        )
+        gaussian = gaussian_probabilities(edges, mean, std)
 
-        kl_gaussian = calculate_kl_divergence(
-            feature_probabilities,
-            gaussian
-        )
+        kl_gaussian = calculate_kl_divergence(feature_probabilities, gaussian)
 
         print(f"{feature}: {kl_gaussian:.3f} bits")
 
@@ -246,44 +195,28 @@ def main():
     print(f"D_KL(P || Q): {kl_p_q:.3f} bits")
     print(f"D_KL(Q || R): {kl_q_r:.3f} bits")
     print(f"D_KL(P || R): {kl_p_r:.3f} bits")
-    print(
-        "Triangle inequality satisfied:",
-        kl_p_r <= kl_p_q + kl_q_r
-    )
+    print("Triangle inequality satisfied:", kl_p_r <= kl_p_q + kl_q_r)
     print()
 
     # Task 8: Clustering
 
     clustering_data = np.column_stack(
-        (
-            dataset["flow_rate"],
-            dataset["discharge_pressure"],
-        )
+        (dataset["flow_rate"], dataset["discharge_pressure"],)
     )
 
-    scaled_clustering_data, _ = scale_features(
-        clustering_data
-    )
+    scaled_clustering_data, _ = scale_features(clustering_data)
 
     _, kmeans_labels, kmeans_results = run_kmeans(
-        scaled_clustering_data,
-        n_clusters=3,
+        scaled_clustering_data, n_clusters=3,
     )
 
-    _, gmm_labels, gmm_results = run_gmm(
-        scaled_clustering_data,
-        n_clusters=3,
-    )
+    _, gmm_labels, gmm_results = run_gmm(scaled_clustering_data, n_clusters=3)
 
     kmeans_ari = compare_with_known_groups(
-        kmeans_labels,
-        dataset["operating_mode"],
+        kmeans_labels, dataset["operating_mode"],
     )
 
-    gmm_ari = compare_with_known_groups(
-        gmm_labels,
-        dataset["operating_mode"],
-    )
+    gmm_ari = compare_with_known_groups(gmm_labels, dataset["operating_mode"])
 
     print()
     print("Task 8: Clustering")
@@ -291,26 +224,14 @@ def main():
 
     print("K-means")
     print("Cluster sizes:", kmeans_results["cluster_sizes"])
-    print(
-        "Silhouette score:",
-        round(kmeans_results["silhouette_score"], 3)
-    )
-    print(
-        "Adjusted Rand Index:",
-        round(kmeans_ari, 3)
-    )
+    print("Silhouette score:", round(kmeans_results["silhouette_score"], 3))
+    print("Adjusted Rand Index:", round(kmeans_ari, 3))
     print()
 
     print("Gaussian Mixture Model")
     print("Cluster sizes:", gmm_results["cluster_sizes"])
-    print(
-        "Silhouette score:",
-        round(gmm_results["silhouette_score"], 3)
-    )
-    print(
-        "Adjusted Rand Index:",
-        round(gmm_ari, 3)
-    )
+    print("Silhouette score:", round(gmm_results["silhouette_score"], 3))
+    print("Adjusted Rand Index:", round(gmm_ari, 3))
     print()
 
     plot_clusters(
@@ -336,32 +257,17 @@ def main():
     # Task 8: Deliberately bad clustering
 
     bad_clustering_data = np.column_stack(
-        (
-            dataset["flow_rate"],
-            dataset["suction_pressure"] * 1000,
-        )
+        (dataset["flow_rate"], dataset["suction_pressure"] * 1000,)
     )
 
-    _, bad_labels, bad_results = run_kmeans(
-        bad_clustering_data,
-        n_clusters=3,
-    )
+    _, bad_labels, bad_results = run_kmeans(bad_clustering_data, n_clusters=3)
 
-    bad_ari = compare_with_known_groups(
-        bad_labels,
-        dataset["operating_mode"],
-    )
+    bad_ari = compare_with_known_groups(bad_labels, dataset["operating_mode"])
 
     print("Deliberately bad clustering")
     print("Cluster sizes:", bad_results["cluster_sizes"])
-    print(
-        "Silhouette score:",
-        round(bad_results["silhouette_score"], 3)
-    )
-    print(
-        "Adjusted Rand Index:",
-        round(bad_ari, 3)
-    )
+    print("Silhouette score:", round(bad_results["silhouette_score"], 3))
+    print("Adjusted Rand Index:", round(bad_ari, 3))
 
     plot_clusters(
         dataset["flow_rate"],
@@ -376,10 +282,7 @@ def main():
     # Task 9: Linear regression
 
     regression_data = np.column_stack(
-        (
-            dataset["flow_rate"],
-            dataset["bearing_temperature"],
-        )
+        (dataset["flow_rate"], dataset["bearing_temperature"],)
     )
 
     target = dataset["discharge_pressure"]
@@ -391,10 +294,7 @@ def main():
         target_train,
         target_validation,
         target_test,
-    ) = split_regression_data(
-        regression_data,
-        target,
-    )
+    ) = split_regression_data(regression_data, target)
 
     # Sensible model:
     # flow rate predicts discharge pressure.
@@ -403,32 +303,25 @@ def main():
     flow_validation = data_validation[:, 0].reshape(-1, 1)
     flow_test = data_test[:, 0].reshape(-1, 1)
 
-    sensible_model = fit_linear_regression(
-        flow_train,
-        target_train,
-    )
+    sensible_model = fit_linear_regression(flow_train, target_train)
 
     sensible_validation_predictions = predict_linear_regression(
-        sensible_model,
-        flow_validation,
+        sensible_model, flow_validation,
     )
 
     sensible_validation_results = evaluate_regression(
-        target_validation,
-        sensible_validation_predictions,
+        target_validation, sensible_validation_predictions,
     )
 
     # Baseline model:
     # always predicts the mean discharge pressure from the training data.
 
     baseline_validation_predictions = baseline_predictions(
-        target_train,
-        len(target_validation),
+        target_train, len(target_validation),
     )
 
     baseline_validation_results = evaluate_regression(
-        target_validation,
-        baseline_validation_predictions,
+        target_validation, baseline_validation_predictions,
     )
 
     # Deliberately wrong model:
@@ -438,19 +331,14 @@ def main():
     temperature_validation = data_validation[:, 1].reshape(-1, 1)
     temperature_test = data_test[:, 1].reshape(-1, 1)
 
-    wrong_model = fit_linear_regression(
-        temperature_train,
-        target_train,
-    )
+    wrong_model = fit_linear_regression(temperature_train, target_train)
 
     wrong_validation_predictions = predict_linear_regression(
-        wrong_model,
-        temperature_validation,
+        wrong_model, temperature_validation,
     )
 
     wrong_validation_results = evaluate_regression(
-        target_validation,
-        wrong_validation_predictions,
+        target_validation, wrong_validation_predictions,
     )
 
     print()
@@ -461,129 +349,72 @@ def main():
     print()
 
     print("Sensible model")
-    print(
-        f"Coefficient: {sensible_model.coef_[0]:.4f} "
-        "bar per (m³/h)"
-    )
-    print(
-        f"Intercept: {sensible_model.intercept_:.4f} bar"
-    )
-    print(
-        f"MAE: {sensible_validation_results['mae']:.4f} bar"
-    )
-    print(
-        f"RMSE: {sensible_validation_results['rmse']:.4f} bar"
-    )
-    print(
-        f"R-squared: "
-        f"{sensible_validation_results['r_squared']:.4f}"
-    )
+    print(f"Coefficient: {sensible_model.coef_[0]:.4f} bar per (m³/h)")
+    print(f"Intercept: {sensible_model.intercept_:.4f} bar")
+    print(f"MAE: {sensible_validation_results['mae']:.4f} bar")
+    print(f"RMSE: {sensible_validation_results['rmse']:.4f} bar")
+    print(f"R-squared: {sensible_validation_results['r_squared']:.4f}")
     print()
 
     print("Baseline")
-    print(
-        f"MAE: {baseline_validation_results['mae']:.4f} bar"
-    )
-    print(
-        f"RMSE: {baseline_validation_results['rmse']:.4f} bar"
-    )
-    print(
-        f"R-squared: "
-        f"{baseline_validation_results['r_squared']:.4f}"
-    )
+    print(f"MAE: {baseline_validation_results['mae']:.4f} bar")
+    print(f"RMSE: {baseline_validation_results['rmse']:.4f} bar")
+    print(f"R-squared: {baseline_validation_results['r_squared']:.4f}")
     print()
 
     print("Deliberately wrong model")
-    print(
-        f"Coefficient: {wrong_model.coef_[0]:.4f} bar/°C"
-    )
-    print(
-        f"Intercept: {wrong_model.intercept_:.4f} bar"
-    )
-    print(
-        f"MAE: {wrong_validation_results['mae']:.4f} bar"
-    )
-    print(
-        f"RMSE: {wrong_validation_results['rmse']:.4f} bar"
-    )
-    print(
-        f"R-squared: "
-        f"{wrong_validation_results['r_squared']:.4f}"
-    )
+    print(f"Coefficient: {wrong_model.coef_[0]:.4f} bar/°C")
+    print(f"Intercept: {wrong_model.intercept_:.4f} bar")
+    print(f"MAE: {wrong_validation_results['mae']:.4f} bar")
+    print(f"RMSE: {wrong_validation_results['rmse']:.4f} bar")
+    print(f"R-squared: {wrong_validation_results['r_squared']:.4f}")
     print()
 
     # Final test set
 
     sensible_test_predictions = predict_linear_regression(
-        sensible_model,
-        flow_test,
+        sensible_model, flow_test,
     )
 
     sensible_test_results = evaluate_regression(
-        target_test,
-        sensible_test_predictions,
+        target_test, sensible_test_predictions,
     )
 
     baseline_test_predictions = baseline_predictions(
-        target_train,
-        len(target_test),
+        target_train, len(target_test),
     )
 
     baseline_test_results = evaluate_regression(
-        target_test,
-        baseline_test_predictions,
+        target_test, baseline_test_predictions,
     )
 
     wrong_test_predictions = predict_linear_regression(
-        wrong_model,
-        temperature_test,
+        wrong_model, temperature_test,
     )
 
     wrong_test_results = evaluate_regression(
-        target_test,
-        wrong_test_predictions,
+        target_test, wrong_test_predictions,
     )
 
     print("Final test results")
     print()
 
     print("Sensible model")
-    print(
-        f"MAE: {sensible_test_results['mae']:.4f} bar"
-    )
-    print(
-        f"RMSE: {sensible_test_results['rmse']:.4f} bar"
-    )
-    print(
-        f"R-squared: "
-        f"{sensible_test_results['r_squared']:.4f}"
-    )
+    print(f"MAE: {sensible_test_results['mae']:.4f} bar")
+    print(f"RMSE: {sensible_test_results['rmse']:.4f} bar")
+    print(f"R-squared: {sensible_test_results['r_squared']:.4f}")
     print()
 
     print("Baseline")
-    print(
-        f"MAE: {baseline_test_results['mae']:.4f} bar"
-    )
-    print(
-        f"RMSE: {baseline_test_results['rmse']:.4f} bar"
-    )
-    print(
-        f"R-squared: "
-        f"{baseline_test_results['r_squared']:.4f}"
-    )
+    print(f"MAE: {baseline_test_results['mae']:.4f} bar")
+    print(f"RMSE: {baseline_test_results['rmse']:.4f} bar")
+    print(f"R-squared: {baseline_test_results['r_squared']:.4f}")
     print()
 
     print("Deliberately wrong model")
-    print(
-        f"MAE: {wrong_test_results['mae']:.4f} bar"
-    )
-    print(
-        f"RMSE: {wrong_test_results['rmse']:.4f} bar"
-    )
-    print(
-        f"R-squared: "
-        f"{wrong_test_results['r_squared']:.4f}"
-    )
+    print(f"MAE: {wrong_test_results['mae']:.4f} bar")
+    print(f"RMSE: {wrong_test_results['rmse']:.4f} bar")
+    print(f"R-squared: {wrong_test_results['r_squared']:.4f}")
 
     plot_observed_vs_predicted(
         target_test,

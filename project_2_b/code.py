@@ -1,10 +1,12 @@
+"""Run the real-data analysis workflow."""
+
 from pathlib import Path
 import os
 import sys
 
 import numpy as np
 
-from data_tools import download_data, check_data
+from data_tools import download_data
 
 
 project_b = Path(__file__).resolve().parent
@@ -13,6 +15,8 @@ project_root = project_b.parent
 sys.path.insert(0, str(project_root))
 os.chdir(project_b)
 
+
+from project_2_a.data_tools import check_data
 
 from project_2_a.stats_tools import (
     calculate_mean,

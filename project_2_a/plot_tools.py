@@ -1,4 +1,4 @@
-"""Tools for plotting"""
+"""Tools for plotting."""
 
 import numpy as np
 

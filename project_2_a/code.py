@@ -54,8 +54,9 @@ def main():
         "bearing_temperature": "°C",
     }
 
-    print("Feature statistics")
-    print()
+    # Task 4: Distribution statistics and plots
+
+    statistics = []
 
     for feature, unit in numerical_features.items():
         values = dataset[feature]
@@ -65,12 +66,13 @@ def main():
         skewness = calculate_skewness(values)
         entropy = calculate_entropy(values)
 
-        print(feature)
-        print(f"Mean: {mean:.3f}")
-        print(f"Standard deviation: {std:.3f}")
-        print(f"Skewness: {skewness:.3f}")
-        print(f"Entropy: {entropy:.3f}")
-        print()
+        statistics.append([
+            feature,
+            mean,
+            std,
+            skewness,
+            entropy
+        ])
 
         plot_histogram(
             values,
@@ -97,6 +99,28 @@ def main():
             feature + "_cdf.png"
         )
 
+    print("Feature statistics")
+    print()
+
+    print(
+        f"{'Feature':<24}"
+        f"{'Mean':>12}"
+        f"{'Std':>12}"
+        f"{'Skewness':>12}"
+        f"{'Entropy':>12}"
+    )
+
+    for row in statistics:
+        print(
+            f"{row[0]:<24}"
+            f"{row[1]:>12.3f}"
+            f"{row[2]:>12.3f}"
+            f"{row[3]:>12.3f}"
+            f"{row[4]:>12.3f}"
+        )
+
+    print()
+
     plot_categories(
         dataset["operating_mode"],
         "Operating mode",
@@ -110,6 +134,8 @@ def main():
         "Discharge pressure [bar]",
         "flow_rate_vs_discharge_pressure.png"
     )
+
+    # Task 5: Entropy and number of bins
 
     bin_numbers = list(range(5, 51, 5))
     entropy_values = []
@@ -204,6 +230,28 @@ def main():
 
         print(f"{feature}: {kl_gaussian:.3f} bits")
 
+    # Task 7: KL divergence and triangle inequality
+
+    p = np.array([0.9, 0.1])
+    q = np.array([0.5, 0.5])
+    r = np.array([0.1, 0.9])
+
+    kl_p_q = calculate_kl_divergence(p, q)
+    kl_q_r = calculate_kl_divergence(q, r)
+    kl_p_r = calculate_kl_divergence(p, r)
+
+    print()
+    print("Task 7: KL triangle inequality")
+    print()
+    print(f"D_KL(P || Q): {kl_p_q:.3f} bits")
+    print(f"D_KL(Q || R): {kl_q_r:.3f} bits")
+    print(f"D_KL(P || R): {kl_p_r:.3f} bits")
+    print(
+        "Triangle inequality satisfied:",
+        kl_p_r <= kl_p_q + kl_q_r
+    )
+    print()
+
     # Task 8: Clustering
 
     clustering_data = np.column_stack(
@@ -217,12 +265,12 @@ def main():
         clustering_data
     )
 
-    kmeans_model, kmeans_labels, kmeans_results = run_kmeans(
+    _, kmeans_labels, kmeans_results = run_kmeans(
         scaled_clustering_data,
         n_clusters=3,
     )
 
-    gmm_model, gmm_labels, gmm_results = run_gmm(
+    _, gmm_labels, gmm_results = run_gmm(
         scaled_clustering_data,
         n_clusters=3,
     )
@@ -564,6 +612,7 @@ def main():
         "Wrong model: residuals",
         "wrong_residuals.png",
     )
+
 
 if __name__ == "__main__":
     main()

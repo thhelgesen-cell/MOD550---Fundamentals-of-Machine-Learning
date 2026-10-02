@@ -7,11 +7,16 @@ from sklearn.mixture import GaussianMixture
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import (silhouette_score, adjusted_rand_score, mean_absolute_error,
-mean_squared_error, r2_score,
+from sklearn.metrics import (
+    silhouette_score,
+    adjusted_rand_score,
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score,
 )
 
 # Task 8: Clustering
+
 
 def scale_features(data):
     """Standardize features to mean 0 and standard deviation 1."""
@@ -105,6 +110,7 @@ def compare_with_known_groups(labels, known_groups):
     )
 
 # Task 9: Linear regression
+
 
 def split_regression_data(
         data,

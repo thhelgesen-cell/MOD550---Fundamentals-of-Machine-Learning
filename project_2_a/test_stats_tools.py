@@ -1,4 +1,4 @@
-"""Test for the statistical tools"""
+"""Test for the statistical tools."""
 
 import numpy as np
 
@@ -47,6 +47,8 @@ def test_entropy():
     )
 
 # Task 4, also used in task 10
+
+
 def test_pdf():
     """Check that the total PDF area is 1."""
     values = np.array([1, 2, 3, 4])
@@ -58,6 +60,8 @@ def test_pdf():
     assert np.isclose(area, 1.0)
 
 # Task 4, also used in task 10
+
+
 def test_cdf():
     """Check that the CDF increase and ends at 1."""
     values = np.array([1, 2, 3, 4])

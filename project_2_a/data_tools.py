@@ -7,7 +7,7 @@ def synthetic_data(n=500):
     """Generate a multidimensional dataset based on pump operations.
 
     The dataset consists of (chosen) n observations,
-    where each observation has a catagorical variable,
+    where each observation has a categorical variable,
     and 5 different numerical features.
     """
     np.random.seed(12)
@@ -31,6 +31,7 @@ def synthetic_data(n=500):
         - 0.04 * (flow_rate - 100)
         + np.random.normal(loc=0, scale=0.1, size=n)
     )
+
     bearing_temperature = np.random.normal(loc=65, scale=3, size=n)
 
     dataset = {
@@ -54,7 +55,7 @@ def check_data(dataset, expected_columns, valid_ranges):
 
     Does not check empty data, column lengths, data types,
     category names or physical relationships between features.
-    Reports the first NaN or range problem in each numerical column.
+    Reports NaN before range problems in each numerical column.
     Duplicate checking assumes rows without NaN.
     """
     errors = []
@@ -70,15 +71,12 @@ def check_data(dataset, expected_columns, valid_ranges):
         if column in dataset:
             values = np.asarray(dataset[column])
             lower, upper = valid_ranges[column]
-            invalid = np.flatnonzero(
-                np.isnan(values) | (values < lower) | (values > upper)
-            )
-            # Preserve the first error per column, including NaN/range order.
-            if invalid.size:
-                if np.isnan(values[invalid[0]]):
-                    errors.append(f"NaN found in: {column}")
-                else:
-                    errors.append(f"Invalid value in: {column}")
+
+            if np.isnan(values).any():
+                errors.append(f"NaN found in: {column}")
+
+            elif ((values < lower) | (values > upper)).any():
+                errors.append(f"Invalid value in: {column}")
 
     # Remember complete observations already seen.
     rows = set()

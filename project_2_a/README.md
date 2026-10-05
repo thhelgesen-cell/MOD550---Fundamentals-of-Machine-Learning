@@ -45,9 +45,9 @@ Operating mode is categorical, so I used a frequency bar chart. A numerical mean
 
 Suction pressure has a standard deviation of about 0.049 bar, but its entropy is still 4.156 bits. Flow rate has a standard deviation of about 17.013 m³/h and entropy of 4.445 bits.
 
-![Suction pressure histogram](Assigment-0/project_2_a/figures/suction_pressure_histogram.png)
+![Suction pressure histogram](figures/suction_pressure_histogram.png)
 
-![Flow rate histogram](Assigment-0/project_2_a/figures/flow_rate_histogram.png)
+![Flow rate histogram](figures/flow_rate_histogram.png)
 
 The units are different, so the standard deviations are not directly comparable as physical quantities. Still, suction pressure varies very little relative to its mean. Its entropy is not close to zero because its 25 bins cover its own narrow range. Histogram entropy describes how probability is distributed between bins, not how large the physical changes are.
 
@@ -65,13 +65,13 @@ Multiplying suction pressure by 1000 changes its standard deviation from about 0
 
 Standard deviation follows the numerical scale. Histogram entropy captures the distribution of probability across bins, but ignores the physical units and distances between values. Changing the bins can change the entropy:
 
-![Vibration entropy versus bin count](Assigment-0/project_2_a/figures/vibration_entropy_bins.png)
+![Vibration entropy versus bin count](figures/vibration_entropy_bins.png)
 
 ### Which two features would I keep?
 
 For a general description of the pump data, I would keep flow rate and vibration. Flow rate describes the operating modes, while vibration adds an independent, right-skewed measurement. Discharge pressure has high entropy too, but is strongly related to flow rate and adds partly overlapping information.
 
-![Flow rate and discharge pressure](Assigment-0/project_2_a/figures/flow_rate_vs_discharge_pressure.png)
+![Flow rate and discharge pressure](figures/flow_rate_vs_discharge_pressure.png)
 
 ## Task 6: KL divergence
 
@@ -134,9 +134,9 @@ K-means uses distance to cluster centres and works best with compact groups of s
 | K-means | 176, 162, 162 | 0.659 | 0.924 |
 | GMM | 181, 164, 155 | 0.654 | 0.907 |
 
-![K-means](Assigment-0/project_2_a/figures/kmeans_clusters.png)
+![K-means](figures/kmeans_clusters.png)
 
-![GMM](Assigment-0/project_2_a/figures/gmm_clusters.png)
+![GMM](figures/gmm_clusters.png)
 
 Both recovered the operating modes fairly well. K-means worked slightly better by both scores. GMM was a reasonable choice because the groups were generated from Gaussian distributions, but its extra flexibility did not improve this result.
 
@@ -150,7 +150,7 @@ I used flow rate and suction pressure, multiplied suction pressure by 1000 and l
 |---|---|---:|---:|
 | Bad k-means | 108, 225, 167 | 0.389 | 0.001 |
 
-![Bad clustering](Assigment-0/project_2_a/figures/bad_clustering.png)
+![Bad clustering](figures/bad_clustering.png)
 
 The ARI is almost zero, so these clusters do not recover the operating modes. The algorithm still finds some geometric separation, but it answers the wrong question. This shows why units, feature selection and scaling matter. Even with sensible inputs, interpreting a cluster still depends on the chosen features and model assumptions.
 
@@ -191,13 +191,13 @@ The sensible model is much better than the baseline. The wrong model is slightly
 
 The following plots use the final test set, not the validation set.
 
-![Sensible model: test predictions](Assigment-0/project_2_a/figures/sensible_observed_vs_predicted.png)
+![Sensible model: test predictions](figures/sensible_observed_vs_predicted.png)
 
-![Sensible model: test residuals](Assigment-0/project_2_a/figures/sensible_residuals.png)
+![Sensible model: test residuals](figures/sensible_residuals.png)
 
-![Wrong model: test predictions](Assigment-0/project_2_a/figures/wrong_observed_vs_predicted.png)
+![Wrong model: test predictions](figures/wrong_observed_vs_predicted.png)
 
-![Wrong model: test residuals](Assigment-0/project_2_a/figures/wrong_residuals.png)
+![Wrong model: test residuals](figures/wrong_residuals.png)
 
 The sensible model keeps a high R² on unseen observations from the same simulated process. Its predictions follow the observations, while the wrong model stays near 10 bar and has much larger errors. This supports using a linear model for the known relationship, but says nothing about performance on a real pump.
 

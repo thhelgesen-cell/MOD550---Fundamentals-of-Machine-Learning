@@ -1,70 +1,27 @@
-# Project 2B - Real data
+# Project 2B – Real gas turbine data
 
 ## Task 11: Data repository
 
-For Part B, I selected the **Gas Turbine CO and NOx Emission Data Set**
-from the UCI Machine Learning Repository.
+I selected the [Gas Turbine CO and NOx Emission Data Set](https://archive.ics.uci.edu/dataset/551/gas+turbine+co+and+nox+emission+data+set) from the UCI Machine Learning Repository. It contains 36,733 observations from a gas turbine in Turkey, collected between 2011 and 2015.
 
-Repository:  
-UCI Machine Learning Repository
+The license is Creative Commons Attribution 4.0 International (CC BY 4.0). Dataset citation:
 
-Dataset:  
-Gas Turbine CO and NOx Emission Data Set
+Gas Turbine CO and NOx Emission Data Set [Dataset]. (2019). UCI Machine Learning Repository. https://doi.org/10.24432/C5WC95
 
-Direct link:  
-https://archive.ics.uci.edu/dataset/551/gas+turbine+co+and+nox+emission+data+set
+I used the official Python client `ucimlrepo`, with dataset ID `551`, to retrieve the data programmatically.
 
-DOI:  
-https://doi.org/10.24432/C5WC95
+### Some representative features
 
-The dataset contains 36,733 observations collected from a gas turbine in
-Turkey between 2011 and 2015. It contains environmental measurements,
-operating measurements, turbine energy yield and emission measurements.
-
-The data are openly available under the Creative Commons Attribution 4.0
-International license (CC BY 4.0).
-
-Required citation:
-
-Gas Turbine CO and NOx Emission Data Set [Dataset]. (2019).  
-UCI Machine Learning Repository.  
-https://doi.org/10.24432/C5WC95
-
-### API access
-
-The dataset is accessed using the official UCI Python client `ucimlrepo`.
-
-The dataset ID used in the API request is:
-
-`551`
-
-The data are therefore downloaded programmatically rather than manually from
-the web page.
-
-### Representative features
-
-| Feature | Unit | Data type | Expected range | Meaning |
+| Feature | Unit | Type | Expected range | Meaning |
 |---|---|---|---|---|
-| AT | °C | Continuous | approximately -6.23 to 37.10 | Ambient temperature |
-| GTEP | mbar | Continuous | approximately 17.70 to 40.72 | Gas turbine exhaust pressure |
-| TEY | MWh | Continuous | approximately 100.02 to 179.50 | Turbine energy yield |
+| AT | °C | Continuous | About -6.23 to 37.10 | Ambient temperature |
+| GTEP | mbar | Continuous | About 17.70 to 40.72 | Gas turbine exhaust pressure |
+| TEY | MWh | Continuous | About 100.02 to 179.50 | Turbine energy yield |
 
-UCI reports no missing values in the dataset and does not specify a separate
-special code for invalid values.
+UCI reports no missing values and does not define a separate code for invalid values. The metadata are sufficiently clear for this analysis, so I consider the dataset reliable for the intended use. They also states that the dataset can be used for both regression and clustering. 
 
-The metadata are detailed enough to identify the measurements, units, ranges,
-license and data source. I therefore consider the dataset suitable for the
-analysis. One limitation discovered during the integrity check was that some
-min/max values in the metadata are rounded compared with the higher precision
-values in the raw data.
-
-### Regression question
-
-The numerical regression target is:
-
-**TEY - Turbine Energy Yield [MWh]**
-
-The question is:
+### Regression target and predictors
+The numerical regression target is **TEY - Turbine Energy Yield [MWh]**.
 
 **Can turbine energy yield be estimated from environmental and turbine
 operating measurements?**
@@ -80,49 +37,28 @@ The predictors used are:
 - TAT
 - CDP
 
-These variables are measurements that can be available from the turbine and
-its surroundings at the time the estimate is made. The regression is therefore
-an estimate based on measurements from the same observation, not a forecast of
-future turbine output.
+All predictors are measurements available at the time of estimation.
 
-### Clustering question
+### Clustering
 
-The clustering question is:
+**Do the selected turbine operating measurements form distinct natural groups?**
 
-**Do the turbine operating measurements contain natural groups that could
-represent different operating regimes?**
-
-There are no known true cluster labels. The usefulness of the clustering will
-therefore be assessed using silhouette score, cluster sizes, visual inspection
-and whether the resulting groups can be interpreted as reasonable operating
-patterns.
-
+There are no known correct groups in this dataset. I therefore compare the clustering
+methods using the silhouette score and the cluster plots.
 
 ## Task 12: Real-data analysis
 
-### Data retrieval and reuse of Part A tools
+### Retrieval and integrity
 
-The downloaded dataset contained:
+The download contains 36,733 rows and 12 columns, including `year`. The download function saves the data, API metadata and download time locally. If the CSV already exists, it reads that file and prints a message instead of downloading again.
 
-- 36,733 observations
-- 12 columns
+I imported the analysis tools from `project_2_a` and used them unchanged. Year is treated as a discrete time variable and shown in a frequency chart, separately from the 11 numerical measurements below.
 
-The tools developed in Part A were imported directly from `project_2_a` and
-reused unchanged on the real dataset.
+The integrity check found **seven duplicate observations** and no missing numerical values. No values were outside the adjusted ranges. The duplicates were retained in the analysis. This differs from the generated data, where such problems were only introduced deliberately in the tests.
 
-### Integrity check
+### Distributions and entropy
 
-The integrity check found **7 duplicate observations**.
-
-No missing numerical values were found. After allowing for the slightly higher
-precision of the raw values compared with the rounded metadata ranges, no
-values were outside the expected ranges.
-
-This differs from the generated dataset in Part A, where the data were designed
-to satisfy the assumptions unless they were deliberately corrupted during
-testing.
-
-### Distribution statistics, entropy and distribution shape
+I used 25 bins, as in Part A. The program saves histograms, PDF and CDF plots for the numerical measurements.
 
 | Feature | Mean | Std | Skewness | Entropy [bits] |
 |---|---:|---:|---:|---:|
@@ -138,50 +74,29 @@ testing.
 | CO | 2.372 | 2.263 | 4.838 | 1.793 |
 | NOX | 65.293 | 11.678 | 1.027 | 3.577 |
 
-The real distributions show considerably more variation in shape than the
-generated data.
+AT (Ambient Temperature), AP (Ambient Pressure), AH (Ambient Humidity),
+AFDP (Air Filter Differential Pressure), GTEP (Gas Turbine Exhaust Pressure),
+TIT (Turbine Inlet Temperature), TAT (Turbine After Temperature),
+TEY (Turbine Energy Yield), CDP (Compressor Discharge Pressure),
+CO (Carbon Monoxide) and NOX (Nitrogen Oxides).
 
-AT is almost symmetric, with a skewness of -0.044. CO is strongly
-right-skewed, with a skewness of 4.838, while TAT is strongly left-skewed with
-a skewness of -1.756.
+AT is almost symmetric, CO is strongly right-skewed and TAT is left-skewed.
 
-Some distributions also show structure that is not well described by a single
-Gaussian shape. This can indicate multiple operating conditions or overlapping
-sub-populations, although the histograms alone are not enough to prove that the
-data are truly multi-modal.
+![CO histogram](Assigment-0/project_2_b/figures/CO_histogram.png)
 
-![CO histogram](figures/CO_histogram.png)
+![TAT histogram](Assigment-0/project_2_b/figures/TAT_histogram.png)
 
-![TAT histogram](figures/TAT_histogram.png)
+AH has the highest entropy, at 4.133 bits, and CO the lowest, at 1.793 bits.
+With this binning, AH's probability is more evenly distributed between bins.
 
-Entropy also varies between the features. AH had the highest entropy of the
-analysed features at 4.133 bits, while CO had the lowest at 1.793 bits.
-
-Within this binning, higher entropy means that observations are spread more
-widely across the available bins, while lower entropy means that more of the
-probability is concentrated in fewer bins. This can indicate how much variation
-a feature contains, but it does not by itself show whether the feature is useful
-for clustering or prediction.
-
-Entropy depends on the chosen histogram bins, so these values describe the
-distributions using the chosen binning and should not be interpreted as a
-direct ranking of physical importance.
+Entropy alone does not show whether a feature is useful for clustering or regression.
+It also does not directly describe the physical size of the variation.
 
 ### KL divergence
 
-Two standardized real distributions were compared in both directions:
+After standardizing AT and AP and using common bins, I obtained 0.095 bits for AT → AP and 0.360 bits for AP → AT. The different values show that KL divergence is asymmetric.
 
-| Comparison | KL divergence [bits] |
-|---|---:|
-| AT -> AP | 0.095 |
-| AP -> AT | 0.360 |
-
-The two values are different, showing again that KL divergence is asymmetric.
-
-Each numerical feature was also compared with a standardized Gaussian
-distribution:
-
-| Feature | KL divergence from Gaussian [bits] |
+| Feature | KL divergence to Gaussian [bits] |
 |---|---:|
 | AT | 0.049 |
 | AP | 0.019 |
@@ -195,116 +110,95 @@ distribution:
 | CO | 0.439 |
 | NOX | 0.109 |
 
-AP was closest to the Gaussian comparison, while TAT differed the most.
-
-The results also show that skewness alone does not describe the complete shape
-of a distribution. For example, TEY has low skewness but still has a noticeably
-larger KL divergence from the Gaussian comparison than AT or AP.
+AP was closest to the Gaussian comparison and TAT differed most. TEY has low skewness but a relatively high KL value, showing that a roughly symmetric distribution is not necessarily Gaussian. These comparisons use the same histogram and Gaussian approximation as in Part A.
 
 ### Clustering
 
-For the sensible clustering experiment, GTEP, TIT and CDP were used as
-operating features. The features were standardized before clustering.
+I used standardized GTEP, TIT and CDP because they describe turbine operating conditions. Both methods used three clusters. Because there are no known group labels, three clusters is only an exploratory choice.
 
 | Method | Cluster sizes | Silhouette score |
 |---|---|---:|
-| KMeans | 18,575 / 9,513 / 8,645 | 0.668 |
-| Gaussian Mixture Model | 20,563 / 7,549 / 8,621 | 0.628 |
+| K-means | 18,575 / 9,513 / 8,645 | 0.668 |
+| GMM | 20,563 / 7,549 / 8,621 | 0.628 |
 
-Neither method produced noise points.
+![Real-data k-means](Assigment-0/project_2_b/figures/real_kmeans_clusters.png)
 
-![KMeans clustering](figures/real_kmeans_clusters.png)
+![Real-data GMM](Assigment-0/project_2_b/figures/real_gmm_clusters.png)
 
-Both methods found structure in the selected operating measurements. However,
-there are no known true operating-mode labels in the dataset. The silhouette
-scores therefore describe separation between the groups but cannot prove that
-the clusters correspond to physically real operating regimes.
+Neither method identifies noise points. K-means had a higher silhouette score, which means the groups were better separated in the selected feature space.
 
-#### Deliberately bad clustering
+The plots only show two of the three features used for clustering.
 
-For the deliberately bad clustering experiment, AT and AP were used without
-standardization and AP was multiplied by 1000. This deliberately makes one
-feature dominate the distance calculation.
+For the bad example, I used AT and AP without standardizing and multiplied AP by 1000. This makes ambient pressure dominate the distance calculation.
 
-The resulting silhouette score was still **0.534**.
+![Bad clustering](Assigment-0/project_2_b/figures/real_bad_clustering.png)
 
-![Deliberately bad clustering](figures/real_bad_clustering.png)
+The silhouette score was still **0.534**, showing that a poor clustering setup can still produce a fairly high internal score.
 
-This is an important result because the deliberately poor representation still
-produces an apparently reasonable internal clustering score. A silhouette score
-alone therefore cannot establish whether the clusters are scientifically
-meaningful.
+Without true group labels, the physical meaning of these clusters cannot be verified.
 
 ### Linear regression
 
-The regression target was turbine energy yield, TEY [MWh].
+I used TEY [MWh] as the target and the eight predictors listed in Task 11. The data were split into 60% training, 20% validation and 20% test data.
 
-The useful regression model used AT, AP, AH, AFDP, GTEP, TIT, TAT and CDP as
-predictors.
+The baseline predicts the mean of the training target. The deliberately bad model uses only `year` and leaves out the operating measurements.
 
-#### Validation results
-
-| Model | MAE [MWh] | RMSE [MWh] | R-squared |
+| Model | Validation MAE [MWh] | Validation RMSE [MWh] | Validation R² |
 |---|---:|---:|---:|
 | Linear regression | 0.762 | 0.974 | 0.996 |
-| Training-mean baseline | 11.388 | 15.445 | -0.000 |
-| Deliberately bad regression | 11.379 | 15.447 | -0.000 |
+| Baseline | 11.388 | 15.445 | ≈ 0 |
+| Bad regression | 11.379 | 15.447 | ≈ 0 |
 
-#### Final held-out test results
-
-| Model | MAE [MWh] | RMSE [MWh] | R-squared |
+| Model | Test MAE [MWh] | Test RMSE [MWh] | Test R² |
 |---|---:|---:|---:|
 | Linear regression | 0.768 | 0.982 | 0.996 |
-| Training-mean baseline | 11.605 | 15.682 | -0.000 |
-| Deliberately bad regression | 11.598 | 15.684 | -0.000 |
+| Baseline | 11.605 | 15.682 | ≈ 0 |
+| Bad regression | 11.598 | 15.684 | ≈ 0 |
 
-![Observed and predicted TEY](figures/real_regression_observed_vs_predicted.png)
+The near-zero R² values above were reported as `-0.000` when rounded to three decimals.
 
-The useful linear regression performed much better than the training-mean
-baseline and retained almost the same performance on the held-out test set.
+![Regression: test predictions](Assigment-0/project_2_b/figures/real_regression_observed_vs_predicted.png)
 
-#### Deliberately bad regression
+![Regression: test residuals](Assigment-0/project_2_b/figures/real_regression_residuals.png)
 
-The deliberately bad regression used only `year` as predictor. Its performance
-was almost identical to the baseline.
+![Bad regression: test predictions](Assigment-0/project_2_b/figures/real_bad_regression_observed_vs_predicted.png)
 
-![Deliberately bad regression](figures/real_bad_regression_observed_vs_predicted.png)
+![Bad regression: test residuals](Assigment-0/project_2_b/figures/real_bad_regression_residuals.png)
 
-This shows that a regression model can run correctly and still contain almost
-no useful predictive information.
+The linear regression performs much better than the baseline and gives similar results on the validation and test sets.
 
-### Generated data compared with real data
+The year-only model performs almost the same as the baseline, showing that `year` alone is not useful for predicting TEY.
 
-The real dataset contained effects that were not present in the generated data.
+### What changed with real data?
 
-Seven duplicate observations were found. The real distributions also showed
-more varied shapes, including strongly skewed features such as CO and TAT.
-Another small difference was that the published metadata ranges were rounded
-compared with the precision of the raw observations.
+The real data contained duplicates, rounded metadata ranges and more varied distribution shapes.
 
-#### What surprised me
+One notable result was that the deliberately bad clustering still had a silhouette score of 0.534.
 
-What surprised me most was that a real dataset with more than 36,000
-observations still contained duplicate observations, and that the deliberately
-bad clustering could obtain a reasonably high silhouette score despite being
-constructed in a scientifically poor way.
+In Part A, I knew the true operating modes and the relationship used to generate the target. With the real data, I do not know the true groups or the exact physical relationship.
 
-In Part A, the data were generated specifically for the analysis, so the
-assumptions and relationships were known in advance. The real dataset contained
-more irregularities and a wider variety of distribution shapes than the
-generated dataset.
+The models can therefore be evaluated using scores, plots and held-out data, but these do not prove that the discovered groups or relationships are physically correct.
 
-#### What cannot be checked with real data
+## AI usage
 
-In Part A, the true groups and generating relationships were known because the
-data were created deliberately. This made it possible to compare clustering
-against known labels and regression against a known relationship.
+I used ChatGPT for support during the work on this assignment.
 
-For the real data, the true groups and generating relationship are unknown.
-Silhouette scores and plots can show whether clustering produces separated
-groups, but cannot prove that the groups represent real physical operating
-states.
+AI was used to discuss and clarify parts of the assignment, explain statistical and
+programming concepts, review code I had written, identify possible errors, and discuss
+ways to simplify and improve readability and structure. It was also used for language
+review and for support with the API/data retrieval workflow in Part B.
 
-Regression performance on held-out data can show predictive usefulness, but it
-cannot prove that the fitted model represents the true physical relationship
-that generated the measurements.
+Suggestions from AI were reviewed rather than accepted automatically. I ran the code
+myself and checked the resulting outputs, figures and numerical results.
+
+During development I regularly used automated testing and code-quality tools that provided
+direct feedback on the code:
+
+- `pytest` to run automated tests and identify failing behaviour
+- `pylint` to identify code-quality problems and suggest areas for improvement
+- `pydocstyle` to identify missing or incorrectly formatted docstrings
+- `pycodestyle` to identify PEP 8 style violations
+
+These tools were used repeatedly during development. Their feedback was used to locate
+problems and guide corrections, and the programs were rerun after changes to verify that
+the outputs, figures and numerical results were still reproduced.

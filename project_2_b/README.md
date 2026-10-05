@@ -82,9 +82,9 @@ CO (Carbon Monoxide) and NOX (Nitrogen Oxides).
 
 AT is almost symmetric, CO is strongly right-skewed and TAT is left-skewed.
 
-![CO histogram](Assigment-0/project_2_b/figures/CO_histogram.png)
+![CO histogram](figures/CO_histogram.png)
 
-![TAT histogram](Assigment-0/project_2_b/figures/TAT_histogram.png)
+![TAT histogram](figures/TAT_histogram.png)
 
 AH has the highest entropy, at 4.133 bits, and CO the lowest, at 1.793 bits.
 With this binning, AH's probability is more evenly distributed between bins.
@@ -121,9 +121,9 @@ I used standardized GTEP, TIT and CDP because they describe turbine operating co
 | K-means | 18,575 / 9,513 / 8,645 | 0.668 |
 | GMM | 20,563 / 7,549 / 8,621 | 0.628 |
 
-![Real-data k-means](Assigment-0/project_2_b/figures/real_kmeans_clusters.png)
+![Real-data k-means](figures/real_kmeans_clusters.png)
 
-![Real-data GMM](Assigment-0/project_2_b/figures/real_gmm_clusters.png)
+![Real-data GMM](figures/real_gmm_clusters.png)
 
 Neither method identifies noise points. K-means had a higher silhouette score, which means the groups were better separated in the selected feature space.
 
@@ -131,7 +131,7 @@ The plots only show two of the three features used for clustering.
 
 For the bad example, I used AT and AP without standardizing and multiplied AP by 1000. This makes ambient pressure dominate the distance calculation.
 
-![Bad clustering](Assigment-0/project_2_b/figures/real_bad_clustering.png)
+![Bad clustering](figures/real_bad_clustering.png)
 
 The silhouette score was still **0.534**, showing that a poor clustering setup can still produce a fairly high internal score.
 
@@ -157,13 +157,13 @@ The baseline predicts the mean of the training target. The deliberately bad mode
 
 The near-zero R² values above were reported as `-0.000` when rounded to three decimals.
 
-![Regression: test predictions](Assigment-0/project_2_b/figures/real_regression_observed_vs_predicted.png)
+![Regression: test predictions](figures/real_regression_observed_vs_predicted.png)
 
-![Regression: test residuals](Assigment-0/project_2_b/figures/real_regression_residuals.png)
+![Regression: test residuals](figures/real_regression_residuals.png)
 
-![Bad regression: test predictions](Assigment-0/project_2_b/figures/real_bad_regression_observed_vs_predicted.png)
+![Bad regression: test predictions](figures/real_bad_regression_observed_vs_predicted.png)
 
-![Bad regression: test residuals](Assigment-0/project_2_b/figures/real_bad_regression_residuals.png)
+![Bad regression: test residuals](figures/real_bad_regression_residuals.png)
 
 The linear regression performs much better than the baseline and gives similar results on the validation and test sets.
 

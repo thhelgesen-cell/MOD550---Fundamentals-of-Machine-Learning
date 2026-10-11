@@ -17,3 +17,6 @@ This repository contains the assignments and project work for MOD550 - Fundament
 - Assignment 1
   - project_2_a
   - project_2_b
+
+- Assignment 2
+  - assignment_2

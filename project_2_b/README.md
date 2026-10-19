@@ -202,3 +202,14 @@ direct feedback on the code:
 These tools were used repeatedly during development. Their feedback was used to locate
 problems and guide corrections, and the programs were rerun after changes to verify that
 the outputs, figures and numerical results were still reproduced.
+
+### Additional clarification on AI usage (19 October 2026)
+
+Following the lecturer's recent announcement regarding AI declarations, I would like to clarify my previous statement.
+
+I used ChatGPT as a learning tool and mentor to help me understand parts of the assignment description and what the professor wanted, explain theoretical concepts and syntax controls. I also used it to review and discuss my own code, which I used in combination with the «py» quality tools.
+My intention was to learn and understand the concepts, not to have AI select models, perform analyses or write the submitted discussions for me. I made these decisions myself and wrote and tested my submitted code.
+
+My understanding was that this type of learning support was permitted under the official MOD550 course description for autumn 2026, which describes AI as a tool for explaining concepts and reviewing student-written code.
+
+**Reference:** [MOD550 – Official course description, autumn 2026](https://www.uis.no/nb/course/MOD550_1?semester=2026H)

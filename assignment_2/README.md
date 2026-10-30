@@ -1,10 +1,6 @@
-# MOD550 Assignment 2
-
-Synthetic motor monitoring, Bayesian updating and classification experiments.
+# MOD550 Assignment 2: Bayesian Thinking and Classification
 
 ## Run
-
-Python 3.11 or newer. From this folder:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -12,98 +8,160 @@ python experiments.py
 python -m unittest discover -s tests -v
 ```
 
-Run `python check_reasoning.py` after filling the individual section.
-The experiment regenerates the dataset, all figures and numerical tables.
-Row IDs in results refer to zero-based rows of `data/motor_data.csv`.
-
-## Implementation settings
-
-| Item | Value |
-|---|---|
-| Dataset | Existing synthetic electric-motor measurements; 1,200 rows; seed 12 |
-| Positive class | Abnormal motor state; 300 rows (25%) |
-| f1 | N(50,36) for y=0; N(57,36) for y=1 |
-| f2 | N(0,1) for y=0; equal mixture N(-4,1) / N(4,1) for y=1 |
-| f3, f4 marginals | N(0,1) in each class |
-| Sign agreement | Probability 0.1 for y=0; 0.9 for y=1 |
-| cat | Four controller profiles A/B/C/D; exactly 3 class-1 A rows |
-| NB | Own implementation, Gaussian numeric densities; sample variance (ddof=1), following Gaussian slides PDF page 7; variance floor 1e-9 |
-| Categorical smoothing | Additive alpha=1 with four known levels; alpha=0 in stress test |
-| Tree | sklearn DecisionTreeClassifier; max_depth=6; min_samples_leaf=5; training-only one-hot encoder |
-| Split A | All 300 positive rows in training; all 900 negative rows in test |
-| Splits B/C | 80/20; seeds 12,23,34,45,56; unstratified/stratified respectively |
-| Bonus | Eight manually specified subsets; five stratified training-only folds; positive-class F1 |
-| Sensitivity chart spread | Minimum to maximum across five seeds; black dots are individual seeds |
-| Model failure / undefined metric | Blank CSV field (NaN); full status in split_metrics.csv |
-
-## Task 1
-
-[Class balance](data/class_balance.csv) · [Category counts](data/category_counts.csv) · [Dataset](data/motor_data.csv)
-
-![f1 and f2](figures/f1_f2_distributions.png)
-![f3/f4 joint observations](figures/f3_f4_scatter.png)
-![f3/f4 marginal distributions](figures/f3_f4_marginals.png)
-![Category counts](figures/category_counts.png)
-
-## Task 2
-
-[Prior and posterior means, modes and equal-tailed 95% intervals](results/beta_summary.csv)
-
-| Case | Context | Prior | k | n | Provenance |
-|---|---|---|---:|---:|---|
-| prior_dominant | Pilot wafer-defect inspection | Beta(20,180) | 1 | 5 | Hypothetical pilot counts and assumed prior, inspired by NIST manufacturing example |
-| likelihood_dominant | Wafer-defect inspection | Beta(1,1) | 26 | 200 | Counts from NIST worked example; prior assumed for this experiment |
-
-Source: [NIST: Does the proportion of defectives meet requirements?](https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm), accessed 2026-10-30.
-The source is a worked example, not a claimed new empirical dataset.
-Likelihood curves are normalized to unit area over p for visual comparison.
-The displayed x-axis is restricted to [0,0.5]; calculations use the full [0,1] domain.
-
-![Beta cases](figures/beta_cases.png)
-
-## Task 3
-
-[Task 3a: full calculation with slide references](TASK3A.md) · [Fitted parameters and function output](results/task3a_software_reference.json)
-
-[Smoothing experiment and removed training-row IDs](results/smoothing.csv)
-
-[Bonus candidate means and spreads](results/feature_cv_summary.csv) · [All folds](results/feature_cv_folds.csv)
-
-## Task 4
-
-[Every split/seed/model, class counts, errors, confusion counts and statuses](results/split_metrics.csv)
-
-[Means, sample standard deviations, minima and maxima](results/split_summary.csv)
-
-[Training-only feature ablation](results/ablation_cv.csv)
-
-![Sensitivity](figures/sensitivity.png)
-
-[Rendered numerical tables](RESULTS.md)
-
-## Individual reasoning: Thor Helge Helgesen
+## Thor Helge Helgesen
 
 <!-- BEGIN INDIVIDUAL -->
-Task 1: The synthetic experiment represents an electric motor: f1 is a temperature reading, f2 a signed operating deviation, f3/f4 two centred vibration channels, and cat a controller profile. Of 1,200 observations, 300 are abnormal; profile A occurs 380 times in class 0 and 3 times in class 1.
+### Task 1: Synthetic data
 
-Task 2: The strong prior dominates the hypothetical pilot: Beta(20,180) has mean 0.10, and 1 defect in 5 inspections moves it only to 0.1024. Its 95% interval changes from [0.0625,0.1451] to [0.0649,0.1473]. For NIST's 26 defects in 200 wafers, the uniform prior gives posterior mean 0.1337, near the observed 0.13; its interval contracts from [0.025,0.975] to [0.0904,0.1838]. The data-to-prior weight differs strongly between cases; the assumed priors are illustrative.
+Motor monitoring: 1,200 observations, seed 12; y=0 normal, y=1 abnormal. f1 is temperature, f2 a signed operating deviation, f3/f4 centred vibration channels, and cat a controller profile.
 
-Task 3: Gaussian numeric likelihoods give a simple model consistent with f1. They assume a Gaussian distribution per feature per class and conditional independence. The class-1 f2 mixture and the f3/f4 dependence violate these assumptions. Task 3a gives 0.21114545, matching the function: although f1 favours class 1, the class-0 prior and category-B likelihood outweigh it.
+| Feature | Class 0 | Class 1 |
+|---|---|---|
+| f1 | N(50,36) | N(57,36) |
+| f2 | N(0,1) | Equal mixture N(-4,1) / N(4,1) |
+| f3, f4 marginals | N(0,1) | N(0,1) |
+| Probability of matching signs | 0.10 | 0.90 |
 
-Task 3b: Removing class-1 category-A training rows 1067 and 648 changes only the stress-test training set. For test row 269, the class-1 posterior is 0 without smoothing and 0.00009394 with alpha=1. Add-one smoothing prevents an unseen category from vetoing a class, but shifts every category estimate towards uniformity and can bias well-supported frequencies.
+| Class | Count | Percentage |
+|---|---:|---:|
+| 0 | 900 | 75% |
+| 1 | 300 | 25% |
 
-Task 3c: Positive-class F1 balances precision and recall for the minority class. Among eight manually specified candidates, f1+f2 has the highest fivefold training-CV mean F1, 0.9469, versus 0.9345 for all features. Extra features do not necessarily help this model; f3+f4 alone scores 0 because their informative relationship is excluded by conditional independence.
+| cat | Class 0 | Class 1 |
+|---|---:|---:|
+| A | 380 | 3 |
+| B | 260 | 33 |
+| C | 173 | 109 |
+| D | 87 | 155 |
 
-Task 4: Split A gives NB a one-class training error. The tree predicts class 1 throughout and has 100% test error; sensitivity is undefined because the test set has no positives. Across seeds, error-rate SD for B versus C is 0.0051 versus 0.0162 for NB and 0.0123 versus 0.0076 for the tree: stratification does not reduce every metric's variability. Always predicting 0 already gives 75% accuracy but zero sensitivity. On C, the tree has lower mean error, 3.17% versus 4.67%, whereas NB has higher sensitivity, 96.33% versus 93.00%. The tree can separate f2's modes and use f3/f4 jointly. Training-CV ablation raises tree F1 from 0.6255 with f1+cat to 0.9334 after adding f2, then 0.9376 with all features; this suggests f2 supplies most of that gain.
+![f1 and f2](figures/f1_f2_distributions.png)
+![f3 and f4](figures/f3_f4_scatter.png)
+![f3 and f4 marginals](figures/f3_f4_marginals.png)
+![Categories](figures/category_counts.png)
+
+### Task 2a: Beta-binomial update
+
+$$
+(\alpha',\beta')=(\alpha+k,\beta+n-k),\qquad
+E[p]=\frac{\alpha'}{\alpha'+\beta'},\qquad
+\operatorname{mode}(p)=\frac{\alpha'-1}{\alpha'+\beta'-2}\quad(\alpha',\beta'>1).
+$$
+
+| case | distribution | alpha | beta | mean | mode | ci_low | ci_high |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| prior_dominant | prior | 20 | 180 | 0.100000 | 0.09595959595959595 | 0.062477 | 0.145082 |
+| prior_dominant | posterior | 21 | 184 | 0.102439 | 0.09852216748768473 | 0.064860 | 0.147349 |
+| likelihood_dominant | prior | 1 | 1 | 0.500000 | all points in [0,1] | 0.025000 | 0.975000 |
+| likelihood_dominant | posterior | 27 | 175 | 0.133663 | 0.13 | 0.090425 | 0.183763 |
+
+### Task 2b: Prior versus likelihood
+
+For the hypothetical pilot (1/5 defects), the strong prior shifts only from mean 0.10 to 0.1024. For 26/200 defects, the weak prior gives mean 0.1337, near 0.13: data dominate. Posterior 95% interval widths are 0.0825 and 0.0933; prior widths are 0.0826 and 0.95.
+
+Source: [NIST/SEMATECH e-Handbook, section 7.2.4: Does the proportion of defectives meet requirements?](https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm). Counts 26/200 are from its worked example; pilot counts and priors are assumed.
+
+![Prior, unit-area likelihood and posterior](figures/beta_cases.png)
+
+### Task 3: Naive Bayes
+
+Gaussian likelihoods suit f1 and simplify estimation. Classwise normality and conditional independence are assumed, but violated by f2 and f3/f4. Variance: n_c-1.
+
+### Task 3a: Calculation
+
+Test row 1143: f1=57.0681539668, cat=B. Stratified 80/20 split, seed 12; alpha=1, four levels.
+
+| Factor | Class 0 | Class 1 |
+|---|---:|---:|
+| Training count | 720 | 240 |
+| Prior | 720/960 = 0.75 | 240/960 = 0.25 |
+| Mean of f1 | 50.2022778336 | 56.7986993530 |
+| Sample variance of f1 | 27034.8629925750/719 = 37.6006439396 | 9174.6091622587/239 = 38.3874860346 |
+| p(f1 given class) | 0.03475946117789102 | 0.06432866216271015 |
+| P(cat=B given class) | (211+1)/(720+4) = 0.292817679558011 | (30+1)/(240+4) = 0.12704918032786885 |
+
+$$
+p(f1\mid c)=\frac{\exp[-(57.0681539668-\mu_c)^2/(2s_c^2)]}{\sqrt{2\pi s_c^2}}
+$$
+
+$$
+w_0=0.75(0.03475946117789102)(0.292817679558011)=0.007633638573597612
+$$
+
+$$
+w_1=0.25(0.06432866216271015)(0.12704918032786885)=0.002043225949840179
+$$
+
+$$
+P(y=1\mid f1,B)=\frac{w_1}{w_0+w_1}
+=\frac{0.002043225949840179}{0.00967686452343779}
+=0.21114545366336337.
+$$
+
+Function: 0.2111454536633634; predicted class 0. Its prior and category likelihood outweigh f1.
+
+### Task 3b: Smoothing
+
+Only in this experiment, class-1 category-A training rows 1067 and 648 are removed. Test row 269:
+
+| Alpha | P(y=1 given x) |
+|---|---:|
+| 0 | 0 |
+| 1 | 0.00009394200429784557 |
+
+Without smoothing, the zero category likelihood vetoes class 1. Add-one smoothing prevents this, at the cost of shifting all category estimates towards uniformity.
+
+### Task 3c: Feature selection
+
+Positive-class F1 balances precision and recall. Eight manual subsets use fivefold stratified training-CV. f1+f2 wins (0.9469); f3+f4 scores 0 because NB ignores their sign relationship.
+
+| features | mean | std |
+| --- | --- | --- |
+| f1+f2 | 0.946875 | 0.011557 |
+| f2 | 0.939759 | 0.010927 |
+| f1+f2+f3+f4+cat | 0.934489 | 0.010441 |
+| f1+f2+cat | 0.934460 | 0.014613 |
+| f1+cat | 0.681809 | 0.068744 |
+| cat | 0.572005 | 0.064019 |
+| f1 | 0.411107 | 0.068659 |
+| f3+f4 | 0.000000 | 0.000000 |
+
+### Task 4a: Train/test splits
+
+Tree: max_depth=6, min_samples_leaf=5; training-only one-hot encoding. B/C: 80/20, seeds 12/23/34/45/56. N/A: failure or undefined.
+
+| Split | Seed | Model | Train n | Train y=1 | Train y=1 % | Test n | Test y=1 | Test y=1 % | Error rate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | 12 | Naive Bayes | 300 | 300 | 100.000000 | 900 | 0 | 0.000000 | N/A |
+| A | 12 | Decision tree | 300 | 300 | 100.000000 | 900 | 0 | 0.000000 | 1.000000 |
+| B | 12 | Naive Bayes | 960 | 246 | 25.625000 | 240 | 54 | 22.500000 | 0.045833 |
+| B | 12 | Decision tree | 960 | 246 | 25.625000 | 240 | 54 | 22.500000 | 0.033333 |
+| B | 23 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.037500 |
+| B | 23 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.025000 |
+| B | 34 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.033333 |
+| B | 34 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.012500 |
+| B | 45 | Naive Bayes | 960 | 236 | 24.583333 | 240 | 64 | 26.666667 | 0.037500 |
+| B | 45 | Decision tree | 960 | 236 | 24.583333 | 240 | 64 | 26.666667 | 0.033333 |
+| B | 56 | Naive Bayes | 960 | 241 | 25.104167 | 240 | 59 | 24.583333 | 0.033333 |
+| B | 56 | Decision tree | 960 | 241 | 25.104167 | 240 | 59 | 24.583333 | 0.045833 |
+| C | 12 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.041667 |
+| C | 12 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.041667 |
+| C | 23 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.041667 |
+| C | 23 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.029167 |
+| C | 34 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.041667 |
+| C | 34 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.020833 |
+| C | 45 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.075000 |
+| C | 45 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.033333 |
+| C | 56 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.033333 |
+| C | 56 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.033333 |
+
+| Split A model | Outcome | Warnings |
+|---|---|---|
+| Naive Bayes | ValueError: NaiveBayes requires both classes in training | None |
+| Decision tree | All predictions are 1; error rate 1.0; sensitivity undefined because test has no positives | None |
+
+![Sensitivity: means, min-max ranges and individual seeds](figures/sensitivity.png)
+
+### Task 4b: Interpretation
+
+Split A contains only positives in training and negatives in testing, explaining NB's error and the tree's 100% test error. Error-rate SD for B versus C is 0.0051 versus 0.0162 for NB and 0.0123 versus 0.0076 for the tree: stratification does not always reduce variability. Predicting only 0 gives 75% accuracy but zero sensitivity. On C, tree error is 3.17% versus NB's 4.67%, but NB sensitivity is higher (96.33% versus 93%). The tree can split f2's modes and exploit f3/f4 jointly; training-CV tree F1 rises from 0.6255 with f1+cat to 0.9334 with f2 added, then 0.9376 with all features.
 <!-- END INDIVIDUAL -->
-
-## Validation and reproducibility
-
-- Seven automated statistical and edge-case checks: `python -m unittest discover -s tests -v`.
-- The Task 3a regression check verifies sample variances and the posterior for row 1143.
-- Numeric-only NB probabilities are checked against GaussianNB with its MLE variances converted to sample variances.
-- Data and numerical outputs are reproducible with the listed seeds.
-- Character counter: `python check_reasoning.py`. Additional individual prose outside the marked section must also be included in the assignment's limit; tables, figures and code are excluded.
-- Local testing on each group member's computer remains a separate check.
-- Aurefpe write access verified on 2026-10-30.
-- AI assistance and authorship provenance are documented in [AI_LOG.md](AI_LOG.md).

@@ -47,3 +47,11 @@ I used ChatGPT to help implement and review exploratory visualizations of the ge
 - Provenance: the calculation and README reasoning were generated with AI assistance. Removing instructional labels does not establish independent student authorship. The assignment's independent-reasoning and hand-calculation requirements remain the student's responsibility.
 - Student edits, independent work, testing on student computers and understanding: not verified or claimed.
 - Commit structure: statistical implementation/tests; numerical outputs; calculation documentation; README/character check/provenance.
+
+## Session 7 - 2026-10-30 - ChatGPT / Codex: README consolidation
+
+- Tool: ChatGPT Codex, GitHub connector and Python.
+- Prompt essence: Remove README_previous.md, shorten Task 3a, consolidate answers and numbers in README rather than linking extra files; retain the Task 2b source and direct link after checking the assignment PDF.
+- Retained: compact 3a factors and normalisation, inline class/category/Beta/CV/split tables, existing figures and explanations.
+- Changed: removed README_previous.md and redundant TASK3A.md; removed navigation links to numerical output files; retained NIST citation as required by Task 2b; adjusted character counting to exclude tables, figures and code while retaining mathematical expressions.
+- Authorship: README explanations and mathematical derivation remain AI-assisted; no independent student work is claimed.

@@ -30,3 +30,20 @@ I used ChatGPT to help implement and review exploratory visualizations of the ge
 - Changes during this session: used the existing motor dataset instead of creating a new dataset; represented split-A training failure and undefined sensitivity explicitly; used log probabilities; separated raw software reference from the student's required hand calculation; distinguished assumed pilot data and priors from NIST worked-example counts.
 - Written reasoning and Task 3a hand calculation: not generated. Student completion required.
 - Student review: PENDING. Record which generated files you retained, edited or discarded after reviewing them. No student testing or comprehension is claimed by this entry.
+
+## Session 5 - 2026-10-30 - ChatGPT / Codex: Task 3a comparison
+
+- Tool: ChatGPT Codex and Python.
+- Prompt essence: Show the full Task 3a calculation in chat, identify the relevant lecture slides, and repeat using exactly the variance convention shown there; provide an individual-reasoning paragraph for comparison.
+- Output: Numerical factors, posterior, slide references and an AI-written interpretation paragraph. The revised calculation used n_c-1 as the variance denominator.
+- Retained in this repository during Session 6: the sample-variance convention, slide references and expanded calculation. These are AI-generated, not evidence of an independently performed student hand calculation.
+
+## Session 6 - 2026-10-30 - ChatGPT / Codex: branch revision
+
+- Tool: ChatGPT Codex, GitHub connector and Python.
+- Prompt essence: Update the working branch with the calculation and explanations, remove draft/instructional wording, refresh related files, and use separate commits.
+- Retained: sample-variance NB, updated automated checks, regenerated numerical results, Task 3a mathematical derivation with slide references, and AI-written README explanations covering Tasks 1-4 and the bonus.
+- Changed: variance ddof=0 to ddof=1; numeric reference test adjusted to sample variance; added checks for Task 3a and undersized classes; removed placeholder prompts from the README; adapted the character checker to allow numerical interval notation.
+- Provenance: the calculation and README reasoning were generated with AI assistance. Removing instructional labels does not establish independent student authorship. The assignment's independent-reasoning and hand-calculation requirements remain the student's responsibility.
+- Student edits, independent work, testing on student computers and understanding: not verified or claimed.
+- Commit structure: statistical implementation/tests; numerical outputs; calculation documentation; README/character check/provenance.

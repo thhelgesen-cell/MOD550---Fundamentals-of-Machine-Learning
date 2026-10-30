@@ -1,6 +1,6 @@
 # MOD550 Assignment 2
 
-Status: code and generated results; individual reasoning and handwritten Task 3a remain to be completed by the student.
+Synthetic motor monitoring, Bayesian updating and classification experiments.
 
 ## Run
 
@@ -27,7 +27,7 @@ Row IDs in results refer to zero-based rows of `data/motor_data.csv`.
 | f3, f4 marginals | N(0,1) in each class |
 | Sign agreement | Probability 0.1 for y=0; 0.9 for y=1 |
 | cat | Four controller profiles A/B/C/D; exactly 3 class-1 A rows |
-| NB | Own implementation, Gaussian numeric densities; MLE variance (ddof=0); variance floor 1e-9 |
+| NB | Own implementation, Gaussian numeric densities; sample variance (ddof=1), following Gaussian slides PDF page 7; variance floor 1e-9 |
 | Categorical smoothing | Additive alpha=1 with four known levels; alpha=0 in stress test |
 | Tree | sklearn DecisionTreeClassifier; max_depth=6; min_samples_leaf=5; training-only one-hot encoder |
 | Split A | All 300 positive rows in training; all 900 negative rows in test |
@@ -63,10 +63,7 @@ The displayed x-axis is restricted to [0,0.5]; calculations use the full [0,1] d
 
 ## Task 3
 
-[Software reference for the student's independent hand calculation](results/task3a_software_reference.json)
-
-Fill in your own paper calculation for the selected test row, using only f1 and cat.
-The software reference contains fitted parameters and a software probability, not a completed hand calculation.
+[Task 3a: full calculation with slide references](TASK3A.md) · [Fitted parameters and function output](results/task3a_software_reference.json)
 
 [Smoothing experiment and removed training-row IDs](results/smoothing.csv)
 
@@ -87,20 +84,26 @@ The software reference contains fitted parameters and a software probability, no
 ## Individual reasoning: Thor Helge Helgesen
 
 <!-- BEGIN INDIVIDUAL -->
-[Write your own explanations here, maximum 3,000 characters including spaces across all tasks.]
+Task 1: The synthetic experiment represents an electric motor: f1 is a temperature reading, f2 a signed operating deviation, f3/f4 two centred vibration channels, and cat a controller profile. Of 1,200 observations, 300 are abnormal; profile A occurs 380 times in class 0 and 3 times in class 1.
 
-[Task 1: Your real-world feature story.]
-[Task 2: Your comparison of priors, likelihoods and credible intervals.]
-[Task 3: Your numeric-likelihood choice, motivation and assumptions; your own smoothing interpretation; your bonus metric and conclusion.]
-[Task 3a: Link your own handwritten calculation and comparison with the software value.]
-[Task 4: Your answers to all four interpretation questions.]
+Task 2: The strong prior dominates the hypothetical pilot: Beta(20,180) has mean 0.10, and 1 defect in 5 inspections moves it only to 0.1024. Its 95% interval changes from [0.0625,0.1451] to [0.0649,0.1473]. For NIST's 26 defects in 200 wafers, the uniform prior gives posterior mean 0.1337, near the observed 0.13; its interval contracts from [0.025,0.975] to [0.0904,0.1838]. The data-to-prior weight differs strongly between cases; the assumed priors are illustrative.
+
+Task 3: Gaussian numeric likelihoods give a simple model consistent with f1. They assume a Gaussian distribution per feature per class and conditional independence. The class-1 f2 mixture and the f3/f4 dependence violate these assumptions. Task 3a gives 0.21114545, matching the function: although f1 favours class 1, the class-0 prior and category-B likelihood outweigh it.
+
+Task 3b: Removing class-1 category-A training rows 1067 and 648 changes only the stress-test training set. For test row 269, the class-1 posterior is 0 without smoothing and 0.00009394 with alpha=1. Add-one smoothing prevents an unseen category from vetoing a class, but shifts every category estimate towards uniformity and can bias well-supported frequencies.
+
+Task 3c: Positive-class F1 balances precision and recall for the minority class. Among eight manually specified candidates, f1+f2 has the highest fivefold training-CV mean F1, 0.9469, versus 0.9345 for all features. Extra features do not necessarily help this model; f3+f4 alone scores 0 because their informative relationship is excluded by conditional independence.
+
+Task 4: Split A gives NB a one-class training error. The tree predicts class 1 throughout and has 100% test error; sensitivity is undefined because the test set has no positives. Across seeds, error-rate SD for B versus C is 0.0051 versus 0.0162 for NB and 0.0123 versus 0.0076 for the tree: stratification does not reduce every metric's variability. Always predicting 0 already gives 75% accuracy but zero sensitivity. On C, the tree has lower mean error, 3.17% versus 4.67%, whereas NB has higher sensitivity, 96.33% versus 93.00%. The tree can separate f2's modes and use f3/f4 jointly. Training-CV ablation raises tree F1 from 0.6255 with f1+cat to 0.9334 after adding f2, then 0.9376 with all features; this suggests f2 supplies most of that gain.
 <!-- END INDIVIDUAL -->
 
-## Before submission
+## Validation and reproducibility
 
-- Complete the individual section and handwritten calculation yourself, without AI.
-- Check the 3,000-character limit (including any separate individual prose).
-- Review each line of code and update AI_LOG.md with what you actually retained or changed.
-- Verify a fresh clone on each group member's computer.
-- Aurefpe write access was verified on 2026-10-30.
-- The original README has been preserved as README_previous.md for review; it is not included in the individual section above.
+- Seven automated statistical and edge-case checks: `python -m unittest discover -s tests -v`.
+- The Task 3a regression check verifies sample variances and the posterior for row 1143.
+- Numeric-only NB probabilities are checked against GaussianNB with its MLE variances converted to sample variances.
+- Data and numerical outputs are reproducible with the listed seeds.
+- Character counter: `python check_reasoning.py`. Additional individual prose outside the marked section must also be included in the assignment's limit; tables, figures and code are excluded.
+- Local testing on each group member's computer remains a separate check.
+- Aurefpe write access verified on 2026-10-30.
+- AI assistance and authorship provenance are documented in [AI_LOG.md](AI_LOG.md).

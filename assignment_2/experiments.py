@@ -1,4 +1,4 @@
-"""Reproduce all AI-permitted experiments; no student interpretations generated."""
+"""Reproduce data, Bayesian updates and classification experiments."""
 from pathlib import Path
 import json
 import warnings
@@ -121,8 +121,7 @@ def special_experiments(data):
     train, test = train_test_split(data.index, test_size=.2, random_state=12, stratify=data.y)
     pd.DataFrame({'row_id':train}).to_csv(OUT/'reference_train_ids.csv', index=False)
     pd.DataFrame({'row_id':test}).to_csv(OUT/'reference_test_ids.csv', index=False)
-    # Task 3a: export only fitted parameters, selected input, and software output.
-    # The student must independently do the factor arithmetic on paper.
+    # Task 3a: export fitted parameters, the selected input and software output.
     point = data.loc[[test[0]]]
     model = NaiveBayes(features=('f1','cat')).fit(data.loc[train], data.loc[train,'y'])
     reference = dict(row_id=int(test[0]), input=point.iloc[0].to_dict(),

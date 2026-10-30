@@ -20,3 +20,13 @@ I used ChatGPT to help implement and review exploratory visualizations of the ge
 ## Task 3 – Naive Bayes
 
 ## Task 4 – Model Comparison
+
+
+## Session 4 - 2026-10-30 - ChatGPT / Codex
+
+- Tool: ChatGPT Codex, GitHub connector, Python execution and web search.
+- Prompt essence: Implement Assignment 2 using the assignment PDF, course materials and existing private MOD550 repository, including the bonus task.
+- Kept in this draft: existing generate_data.py; new Beta update, own mixed Gaussian/categorical Naive Bayes, split experiments, training-only feature-subset cross-validation, plots, numerical tables, automated checks and README scaffold.
+- Changes during this session: used the existing motor dataset instead of creating a new dataset; represented split-A training failure and undefined sensitivity explicitly; used log probabilities; separated raw software reference from the student's required hand calculation; distinguished assumed pilot data and priors from NIST worked-example counts.
+- Written reasoning and Task 3a hand calculation: not generated. Student completion required.
+- Student review: PENDING. Record which generated files you retained, edited or discarded after reviewing them. No student testing or comprehension is claimed by this entry.

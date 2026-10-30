@@ -27,12 +27,32 @@ class ModelTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 posterior(*args)
 
-    def test_numeric_nb_against_sklearn(self):
+    def test_numeric_nb_against_sample_variance_reference(self):
         data=generate_dataset()
         features=['f1','f2','f3','f4']
         own=NaiveBayes(features).fit(data,data.y)
         ref=GaussianNB(var_smoothing=0).fit(data[features],data.y)
+        # GaussianNB uses n; convert its fitted variances to the slides' n-1.
+        ref.var_ *= (ref.class_count_/(ref.class_count_-1))[:,None]
         np.testing.assert_allclose(own.predict_proba(data),ref.predict_proba(data[features]),atol=1e-12)
+
+    def test_task3a_slide_variance_and_probability(self):
+        from sklearn.model_selection import train_test_split
+        data=generate_dataset()
+        train,test=train_test_split(data.index,test_size=.2,random_state=12,stratify=data.y)
+        model=NaiveBayes(('f1','cat')).fit(data.loc[train],data.loc[train,'y'])
+        np.testing.assert_allclose(model.variances[:,0],
+                                   [37.60064393960364,38.38748603455509])
+        self.assertEqual(test[0],1143)
+        self.assertAlmostEqual(model.predict_proba(data.loc[[1143]])[0,1],
+                               0.21114545366336337,places=12)
+
+    def test_sample_variance_needs_two_per_class(self):
+        data=generate_dataset()
+        one=data.loc[data.y==1].iloc[:1]
+        small=__import__('pandas').concat([data.loc[data.y==0].iloc[:3],one])
+        with self.assertRaisesRegex(ValueError,'two observations'):
+            NaiveBayes().fit(small,small.y)
 
     def test_smoothing_and_one_class(self):
         data=generate_dataset()

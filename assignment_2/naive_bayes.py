@@ -27,9 +27,11 @@ class NaiveBayes:
         self.means, self.variances, self.cat_prob = [], [], []
         for c in (0, 1):
             rows = x.loc[y == c]
+            if self.numeric and len(rows) < 2:
+                raise ValueError('Sample variance requires two observations per class')
             values = rows[self.numeric].to_numpy(dtype=float)
             self.means.append(values.mean(axis=0))
-            self.variances.append(np.maximum(values.var(axis=0), 1e-9))
+            self.variances.append(np.maximum(values.var(axis=0, ddof=1), 1e-9))
             counts = np.array([(rows['cat'] == level).sum() for level in LEVELS])
             self.cat_prob.append((counts+self.alpha)/(len(rows)+len(LEVELS)*self.alpha))
         self.means, self.variances = np.array(self.means), np.array(self.variances)

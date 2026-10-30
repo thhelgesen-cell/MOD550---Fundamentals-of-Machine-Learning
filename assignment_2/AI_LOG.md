@@ -23,9 +23,9 @@ Related sessions are grouped below.
 - Kept: AI-generated calculation and README explanations.
 - Changed: Used sample variance with n-1 to match the slides; updated the code, tests and results.
 
-## Sessions 7-8: README and log
+## Sessions 7-8: Documentation and references
 
 - Tool: ChatGPT / Codex.
-- Asked: Shorten the README, collect the answers there and simplify this log.
-- Kept: Compact calculation, tables, explanations and the Task 2b source.
-- Changed: Removed extra document links and duplicate files; grouped related sessions and shortened the wording.
+- Asked: Check the documentation against the assignment and retain the required Task 2b source.
+- Kept: Calculation, result tables and the NIST reference.
+- Changed: Collected the results in one document and removed duplicate files.

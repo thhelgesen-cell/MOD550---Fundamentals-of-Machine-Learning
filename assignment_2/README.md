@@ -41,16 +41,22 @@ Motor monitoring: 1,200 observations, seed 12; y=0 normal, y=1 abnormal. f1 is t
 
 ### Task 2a: Beta-binomial update
 
-$$
-(\alpha',\beta')=(\alpha+k,\beta+n-k),\qquad
-E[p]=\frac{\alpha'}{\alpha'+\beta'},\qquad
-\operatorname{mode}(p)=\frac{\alpha'-1}{\alpha'+\beta'-2}\quad(\alpha',\beta'>1).
-$$
+$
+\alpha'=\alpha+k,\qquad \beta'=\beta+n-k
+$
+
+$
+E[p]=\frac{\alpha'}{\alpha'+\beta'}
+$
+
+$
+\mathrm{Mode}(p)=\frac{\alpha'-1}{\alpha'+\beta'-2},\qquad \alpha'>1,\ \beta'>1
+$
 
 | case | distribution | alpha | beta | mean | mode | ci_low | ci_high |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| prior_dominant | prior | 20 | 180 | 0.100000 | 0.09595959595959595 | 0.062477 | 0.145082 |
-| prior_dominant | posterior | 21 | 184 | 0.102439 | 0.09852216748768473 | 0.064860 | 0.147349 |
+| prior_dominant | prior | 20 | 180 | 0.100000 | 0.095960 | 0.062477 | 0.145082 |
+| prior_dominant | posterior | 21 | 184 | 0.102439 | 0.098522 | 0.064860 | 0.147349 |
 | likelihood_dominant | prior | 1 | 1 | 0.500000 | all points in [0,1] | 0.025000 | 0.975000 |
 | likelihood_dominant | posterior | 27 | 175 | 0.133663 | 0.13 | 0.090425 | 0.183763 |
 

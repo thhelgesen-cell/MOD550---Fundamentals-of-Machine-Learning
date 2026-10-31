@@ -1,17 +1,8 @@
-# MOD550 Assignment 2: Bayesian Thinking and Classification
-
-## Run
-
-```bash
-python -m pip install -r requirements.txt
-python experiments.py
-python -m unittest discover -s tests -v
-```
+# MOD550 Assignment 2
 
 ## Thor Helge Helgesen
 
-<!-- BEGIN INDIVIDUAL -->
-### Task 1: Synthetic data
+### Task 1:
 
 Motor monitoring: 1,200 observations, seed 12; y=0 normal, y=1 abnormal. f1 is temperature, f2 a signed operating deviation, f3/f4 centred vibration channels, and cat a controller profile.
 
@@ -39,7 +30,7 @@ Motor monitoring: 1,200 observations, seed 12; y=0 normal, y=1 abnormal. f1 is t
 ![f3 and f4 marginals](figures/f3_f4_marginals.png)
 ![Categories](figures/category_counts.png)
 
-### Task 2a: Beta-binomial update
+### Task 2a:
 
 ```math
 \alpha'=\alpha+k,\qquad \beta'=\beta+n-k
@@ -60,7 +51,7 @@ E[p]=\frac{\alpha'}{\alpha'+\beta'}
 | likelihood_dominant | prior | 1 | 1 | 0.500000 | all points in [0,1] | 0.025000 | 0.975000 |
 | likelihood_dominant | posterior | 27 | 175 | 0.133663 | 0.13 | 0.090425 | 0.183763 |
 
-### Task 2b: Prior versus likelihood
+### Task 2b:
 
 For the hypothetical pilot (1/5 defects), the strong prior shifts only from mean 0.10 to 0.1024. For 26/200 defects, the weak prior gives mean 0.1337, near 0.13: data dominate. Posterior 95% interval widths are 0.0825 and 0.0933; prior widths are 0.0826 and 0.95.
 
@@ -68,17 +59,17 @@ Source: [NIST/SEMATECH e-Handbook, section 7.2.4: Does the proportion of defecti
 
 ![Prior, unit-area likelihood and posterior](figures/beta_cases.png)
 
-### Task 3: Naive Bayes
+### Task 3:
 
 Gaussian likelihoods suit f1 and simplify estimation. Classwise normality and conditional independence are assumed, but violated by f2 and f3/f4. Variance: n_c-1.
 
-### Task 3a: Calculation
+### Task 3a:
 
 For test row 1143, using only f1 and cat, the calculated posterior is 0.21114545, matching the function output. The predicted class is 0.
 
 [Full calculation](task_3a.md)
 
-### Task 3b: Smoothing
+### Task 3b:
 
 Only in this experiment, class-1 category-A training rows 1067 and 648 are removed. Test row 269:
 
@@ -89,7 +80,7 @@ Only in this experiment, class-1 category-A training rows 1067 and 648 are remov
 
 Without smoothing, the zero category likelihood vetoes class 1. Add-one smoothing prevents this, at the cost of shifting all category estimates towards uniformity.
 
-### Task 3c: Feature selection
+### Task 3c:
 
 Positive-class F1 balances precision and recall. Eight manual subsets use fivefold stratified training-CV. f1+f2 wins (0.9469); f3+f4 scores 0 because NB ignores their sign relationship.
 
@@ -104,7 +95,7 @@ Positive-class F1 balances precision and recall. Eight manual subsets use fivefo
 | f1 | 0.411107 | 0.068659 |
 | f3+f4 | 0.000000 | 0.000000 |
 
-### Task 4a: Train/test splits
+### Task 4a:
 
 Tree: max_depth=6, min_samples_leaf=5; training-only one-hot encoding. B/C: 80/20, seeds 12/23/34/45/56. N/A: failure or undefined.
 
@@ -140,7 +131,6 @@ Tree: max_depth=6, min_samples_leaf=5; training-only one-hot encoding. B/C: 80/2
 
 ![Sensitivity: means, min-max ranges and individual seeds](figures/sensitivity.png)
 
-### Task 4b: Interpretation
+### Task 4b
 
 Split A contains only positives in training and negatives in testing, explaining NB's error and the tree's 100% test error. Error-rate SD for B versus C is 0.0051 versus 0.0162 for NB and 0.0123 versus 0.0076 for the tree: stratification does not always reduce variability. Predicting only 0 gives 75% accuracy but zero sensitivity. On C, tree error is 3.17% versus NB's 4.67%, but NB sensitivity is higher (96.33% versus 93%). The tree can split f2's modes and exploit f3/f4 jointly; training-CV tree F1 rises from 0.6255 with f1+cat to 0.9334 with f2 added, then 0.9376 with all features.
-<!-- END INDIVIDUAL -->

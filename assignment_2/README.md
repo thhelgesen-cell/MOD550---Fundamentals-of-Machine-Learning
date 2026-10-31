@@ -53,7 +53,7 @@ E[p]=\frac{\alpha'}{\alpha'+\beta'}
 
 ### Task 2b:
 
-For the hypothetical pilot (1/5 defects), the strong prior shifts only from mean 0.10 to 0.1024. For 26/200 defects, the weak prior gives mean 0.1337, near 0.13: data dominate. Posterior 95% interval widths are 0.0825 and 0.0933; prior widths are 0.0826 and 0.95.
+For the hypothetical pilot (1/5 defects), the strong Beta(20,180) prior shifts only from mean 0.10 to 0.1024. With the weak Beta(1,1) prior, 26/200 defects give a posterior mean of 0.1337, close to the observed 0.13, showing that the data dominate. The 95% interval width barely changes in the first case (0.0826 to 0.0825), but contracts substantially in the second (0.95 to 0.0933).
 
 Source: [NIST/SEMATECH e-Handbook, section 7.2.4: Does the proportion of defectives meet requirements?](https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm). Counts 26/200 are from its worked example; pilot counts and priors are assumed.
 
@@ -82,7 +82,7 @@ Without smoothing, the zero category likelihood vetoes class 1. Add-one smoothin
 
 ### Task 3c:
 
-Positive-class F1 balances precision and recall. Eight manual subsets use fivefold stratified training-CV. f1+f2 wins (0.9469); f3+f4 scores 0 because NB ignores their sign relationship.
+Positive-class F1 balances precision and recall. Among the eight subsets tested with fivefold stratified training-CV, f1+f2 performs best (mean F1 = 0.9469): f2 separates the classes strongly, while f1 adds information through different class means. f3+f4 alone scores 0 because Naive Bayes ignores their joint sign pattern.
 
 | features | mean | std |
 | --- | --- | --- |
@@ -133,4 +133,4 @@ Tree: max_depth=6, min_samples_leaf=5; training-only one-hot encoding. B/C: 80/2
 
 ### Task 4b
 
-Split A contains only positives in training and negatives in testing, explaining NB's error and the tree's 100% test error. Error-rate SD for B versus C is 0.0051 versus 0.0162 for NB and 0.0123 versus 0.0076 for the tree: stratification does not always reduce variability. Predicting only 0 gives 75% accuracy but zero sensitivity. On C, tree error is 3.17% versus NB's 4.67%, but NB sensitivity is higher (96.33% versus 93%). The tree can split f2's modes and exploit f3/f4 jointly; training-CV tree F1 rises from 0.6255 with f1+cat to 0.9334 with f2 added, then 0.9376 with all features.
+Split A contains only positives in training and negatives in testing. NB cannot be trained because it requires both classes, while the tree predicts only positives and gets 100% test error. Error-rate SD for B versus C is 0.0051 versus 0.0162 for NB and 0.0123 versus 0.0076 for the tree: stratification does not always reduce variability. Predicting only 0 gives 75% accuracy but zero sensitivity. On split C, the tree performs better by mean error rate (3.17% versus 4.67%), while Naive Bayes has higher sensitivity (96.33% versus 93.00%) and therefore misses fewer positive cases. The tree can split f2's modes and exploit f3/f4 jointly; training-CV tree F1 rises from 0.6255 with f1+cat to 0.9334 with f2 added, then 0.9376 with all features.

@@ -5,14 +5,14 @@ Related sessions are grouped below.
 ## Sessions 1-3: Dataset and plots
 
 - Tool: ChatGPT.
-- Asked: Help design and generate motor data meeting Task 1, check the requirements and plot the features.
+- Asked: Review my first version of the data-generation code, suggest improvements and help check the dataset and plots.
 - Kept: Data-generation code, checks and four plots.
 - Changed: Adjusted the distributions and category counts to match the specification; used seed 12.
 
 ## Session 4: Models and experiments
 
 - Tool: ChatGPT / Codex.
-- Asked: Implement the Beta update, Naive Bayes, smoothing test, feature selection and tree comparison.
+- Asked: Help implement the models and experiments, then check the code and suggest improvements.
 - Kept: Model code, experiments, tests, figures and result tables.
 - Changed: Reused the existing dataset and recorded split-A failures and undefined metrics explicitly.
 

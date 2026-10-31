@@ -41,17 +41,17 @@ Motor monitoring: 1,200 observations, seed 12; y=0 normal, y=1 abnormal. f1 is t
 
 ### Task 2a: Beta-binomial update
 
-$
+```math
 \alpha'=\alpha+k,\qquad \beta'=\beta+n-k
-$
+```
 
-$
+```math
 E[p]=\frac{\alpha'}{\alpha'+\beta'}
-$
+```
 
-$
+```math
 \mathrm{Mode}(p)=\frac{\alpha'-1}{\alpha'+\beta'-2},\qquad \alpha'>1,\ \beta'>1
-$
+```
 
 | case | distribution | alpha | beta | mean | mode | ci_low | ci_high |
 | --- | --- | --- | --- | --- | --- | --- | --- |

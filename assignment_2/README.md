@@ -74,36 +74,9 @@ Gaussian likelihoods suit f1 and simplify estimation. Classwise normality and co
 
 ### Task 3a: Calculation
 
-Test row 1143: f1=57.0681539668, cat=B. Stratified 80/20 split, seed 12; alpha=1, four levels.
+For test row 1143, using only f1 and cat, the calculated posterior is 0.21114545, matching the function output. The predicted class is 0.
 
-| Factor | Class 0 | Class 1 |
-|---|---:|---:|
-| Training count | 720 | 240 |
-| Prior | 720/960 = 0.75 | 240/960 = 0.25 |
-| Mean of f1 | 50.2022778336 | 56.7986993530 |
-| Sample variance of f1 | 27034.8629925750/719 = 37.6006439396 | 9174.6091622587/239 = 38.3874860346 |
-| p(f1 given class) | 0.03475946117789102 | 0.06432866216271015 |
-| P(cat=B given class) | (211+1)/(720+4) = 0.292817679558011 | (30+1)/(240+4) = 0.12704918032786885 |
-
-$$
-p(f1\mid c)=\frac{\exp[-(57.0681539668-\mu_c)^2/(2s_c^2)]}{\sqrt{2\pi s_c^2}}
-$$
-
-$$
-w_0=0.75(0.03475946117789102)(0.292817679558011)=0.007633638573597612
-$$
-
-$$
-w_1=0.25(0.06432866216271015)(0.12704918032786885)=0.002043225949840179
-$$
-
-$$
-P(y=1\mid f1,B)=\frac{w_1}{w_0+w_1}
-=\frac{0.002043225949840179}{0.00967686452343779}
-=0.21114545366336337.
-$$
-
-Function: 0.2111454536633634; predicted class 0. Its prior and category likelihood outweigh f1.
+[Full calculation](task_3a.md)
 
 ### Task 3b: Smoothing
 

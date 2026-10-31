@@ -1,102 +1,136 @@
+# MOD550 Assignment 2
 
-# MOD550 – Assignment 2: Bayesian Thinking and Classification
+## Thor Helge Helgesen
 
-## Task 1 – Synthetic Data
+### Task 1:
 
-### Dataset description
+Motor monitoring: 1,200 observations, seed 12; y=0 normal, y=1 abnormal. f1 is temperature, f2 a signed operating deviation, f3/f4 centred vibration channels, and cat a controller profile.
 
-The dataset represents synthetic sensor measurements from an electric motor under normal and abnormal operating conditions.
-
-The dataset contains 1,200 observations, generated using a fixed random seed of 12.
-
-| Variable | Description |
-|---|---|
-| `f1` | Numerical sensor feature with class-dependent Gaussian distributions |
-| `f2` | Numerical sensor feature with unimodal and bimodal distributions |
-| `f3` | Numerical sensor feature with a symmetric distribution |
-| `f4` | Numerical sensor feature with a class-dependent relationship to f3 |
-| `cat` | Categorical operating profile (A, B, C, D) |
-| `y` | Target class: 0 = Normal, 1 = Abnormal |
-
-### Dataset generation parameters
-
-| Parameter | Class 0 – Normal | Class 1 – Abnormal |
+| Feature | Class 0 | Class 1 |
 |---|---|---|
-| Observations | 900 | 300 |
-| Class proportion | 75% | 25% |
-| f1 distribution | Normal(50, 6²) | Normal(57, 6²) |
-| f2 distribution | Normal(0, 1²) | 50/50 mixture of Normal(-4, 1²) and Normal(4, 1²) |
-| f3 distribution | Standard normal | Standard normal |
-| f4 marginal distribution | Standard normal | Standard normal |
-| f3 and f4 matching signs | 10% probability | 90% probability |
-| Category A | 40% probability | 3 observations assigned |
-| Category B | 30% probability | 15% before assigning A |
-| Category C | 20% probability | 35% before assigning A |
-| Category D | 10% probability | 50% before assigning A |
-
-**Generation settings:**
-
-- Random seed: `12`
-- Total observations: `1200`
-- Numerical features: `f1`, `f2`, `f3`, `f4`
-- Categorical feature: `cat` (A, B, C, D)
-- Target variable: `y` (0 = Normal, 1 = Abnormal)
-- Generated dataset: [motor_data.csv](data/motor_data.csv)
-
-### Class balance
+| f1 | N(50,36) | N(57,36) |
+| f2 | N(0,1) | Equal mixture N(-4,1) / N(4,1) |
+| f3, f4 marginals | N(0,1) | N(0,1) |
+| Probability of matching signs | 0.10 | 0.90 |
 
 | Class | Count | Percentage |
 |---|---:|---:|
-| Normal (0) | 900 | 75% |
-| Abnormal (1) | 300 | 25% |
+| 0 | 900 | 75% |
+| 1 | 300 | 25% |
 
-### Category counts by class
-
-| Category | Normal (0) | Abnormal (1) |
+| cat | Class 0 | Class 1 |
 |---|---:|---:|
 | A | 380 | 3 |
 | B | 260 | 33 |
 | C | 173 | 109 |
 | D | 87 | 155 |
 
-### Figures
+![f1 and f2](figures/f1_f2_distributions.png)
+![f3 and f4](figures/f3_f4_scatter.png)
+![f3 and f4 marginals](figures/f3_f4_marginals.png)
+![Categories](figures/category_counts.png)
 
-#### Figure 1 – Feature distributions (f1 and f2)
+### Task 2a:
 
-![Feature distributions](figures/f1_f2_distributions.png)
+```math
+\alpha'=\alpha+k,\qquad \beta'=\beta+n-k
+```
 
-*Figure 1: Class-conditional distributions of numerical features f1 and f2.*
+```math
+E[p]=\frac{\alpha'}{\alpha'+\beta'}
+```
 
-The different means (50 and 57) produce overlapping Gaussian distributions for f1. For f2, class 0 has a single peak around zero, while class 1 has two distinct peaks around -4 and +4, resulting from a mixture of two Gaussian distributions.
+```math
+\mathrm{Mode}(p)=\frac{\alpha'-1}{\alpha'+\beta'-2},\qquad \alpha'>1,\ \beta'>1
+```
 
-#### Figure 2 – Relationship between f3 and f4
+| case | distribution | alpha | beta | mean | mode | ci_low | ci_high |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| prior_dominant | prior | 20 | 180 | 0.100000 | 0.095960 | 0.062477 | 0.145082 |
+| prior_dominant | posterior | 21 | 184 | 0.102439 | 0.098522 | 0.064860 | 0.147349 |
+| likelihood_dominant | prior | 1 | 1 | 0.500000 | all points in [0,1] | 0.025000 | 0.975000 |
+| likelihood_dominant | posterior | 27 | 175 | 0.133663 | 0.13 | 0.090425 | 0.183763 |
 
-![Feature relationship](figures/f3_f4_scatter.png)
+### Task 2b:
 
-*Figure 2: Scatter plot of f3 versus f4, coloured by class.*
+For the hypothetical pilot (1/5 defects), the strong Beta(20,180) prior shifts only from mean 0.10 to 0.1024. With the weak Beta(1,1) prior, 26/200 defects give a posterior mean of 0.1337, close to the observed 0.13, showing that the data dominate. The 95% interval width barely changes in the first case (0.0826 to 0.0825), but contracts substantially in the second (0.95 to 0.0933).
 
-The two features usually have opposite signs in class 0 and matching signs in class 1. This produces distinct patterns in the scatter plot, while the introduced randomness creates some overlap between the classes.
+Source: [NIST/SEMATECH e-Handbook, section 7.2.4: Does the proportion of defectives meet requirements?](https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm). Counts 26/200 are from its worked example; pilot counts and priors are assumed.
 
-#### Figure 3 – Marginal distributions (f3 and f4)
+![Prior, unit-area likelihood and posterior](figures/beta_cases.png)
 
-![Marginal distributions](figures/f3_f4_marginals.png)
+### Task 3:
 
-*Figure 3: Class-conditional marginal distributions of f3 and f4.*
+Gaussian likelihoods suit f1 and simplify estimation. Classwise normality and conditional independence are assumed, but violated by f2 and f3/f4. Variance: n_c-1.
 
-Both features follow the same symmetric marginal distributions in each class, resulting in similar histograms. However, the relationship between f3 and f4 differs depending on the class.
+### Task 3a:
 
-#### Figure 4 – Category counts
+For test row 1143, using only f1 and cat, the calculated posterior is 0.21114545, matching the function output. The predicted class is 0.
 
-![Category counts](figures/category_counts.png)
+[Full calculation](task_3a.md)
 
-*Figure 4: Observed category frequencies for each class.*
+### Task 3b:
 
-The category frequencies are generated using different class-dependent probabilities. Category A is common in class 0 but appears only three times in class 1, while category D is the most frequent category in class 1.
+Only in this experiment, class-1 category-A training rows 1067 and 648 are removed. Test row 269:
 
----
+| Alpha | P(y=1 given x) |
+|---|---:|
+| 0 | 0 |
+| 1 | 0.00009394200429784557 |
 
-## Task 2 – Beta-binomial Model
+Without smoothing, the zero category likelihood vetoes class 1. Add-one smoothing prevents this, at the cost of shifting all category estimates towards uniformity.
 
-## Task 3 – Naive Bayes
+### Task 3c:
 
-## Task 4 – Compare Naive Bayes and a Tree Method
+Positive-class F1 balances precision and recall. Among the eight subsets tested with fivefold stratified training-CV, f1+f2 performs best (mean F1 = 0.9469): f2 separates the classes strongly, while f1 adds information through different class means. f3+f4 alone scores 0 because Naive Bayes ignores their joint sign pattern.
+
+| features | mean | std |
+| --- | --- | --- |
+| f1+f2 | 0.946875 | 0.011557 |
+| f2 | 0.939759 | 0.010927 |
+| f1+f2+f3+f4+cat | 0.934489 | 0.010441 |
+| f1+f2+cat | 0.934460 | 0.014613 |
+| f1+cat | 0.681809 | 0.068744 |
+| cat | 0.572005 | 0.064019 |
+| f1 | 0.411107 | 0.068659 |
+| f3+f4 | 0.000000 | 0.000000 |
+
+### Task 4a:
+
+Tree: max_depth=6, min_samples_leaf=5; training-only one-hot encoding. B/C: 80/20, seeds 12/23/34/45/56. N/A: failure or undefined.
+
+| Split | Seed | Model | Train n | Train y=1 | Train y=1 % | Test n | Test y=1 | Test y=1 % | Error rate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | 12 | Naive Bayes | 300 | 300 | 100.000000 | 900 | 0 | 0.000000 | N/A |
+| A | 12 | Decision tree | 300 | 300 | 100.000000 | 900 | 0 | 0.000000 | 1.000000 |
+| B | 12 | Naive Bayes | 960 | 246 | 25.625000 | 240 | 54 | 22.500000 | 0.045833 |
+| B | 12 | Decision tree | 960 | 246 | 25.625000 | 240 | 54 | 22.500000 | 0.033333 |
+| B | 23 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.037500 |
+| B | 23 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.025000 |
+| B | 34 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.033333 |
+| B | 34 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.012500 |
+| B | 45 | Naive Bayes | 960 | 236 | 24.583333 | 240 | 64 | 26.666667 | 0.037500 |
+| B | 45 | Decision tree | 960 | 236 | 24.583333 | 240 | 64 | 26.666667 | 0.033333 |
+| B | 56 | Naive Bayes | 960 | 241 | 25.104167 | 240 | 59 | 24.583333 | 0.033333 |
+| B | 56 | Decision tree | 960 | 241 | 25.104167 | 240 | 59 | 24.583333 | 0.045833 |
+| C | 12 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.041667 |
+| C | 12 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.041667 |
+| C | 23 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.041667 |
+| C | 23 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.029167 |
+| C | 34 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.041667 |
+| C | 34 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.020833 |
+| C | 45 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.075000 |
+| C | 45 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.033333 |
+| C | 56 | Naive Bayes | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.033333 |
+| C | 56 | Decision tree | 960 | 240 | 25.000000 | 240 | 60 | 25.000000 | 0.033333 |
+
+| Split A model | Outcome | Warnings |
+|---|---|---|
+| Naive Bayes | ValueError: NaiveBayes requires both classes in training | None |
+| Decision tree | All predictions are 1; error rate 1.0; sensitivity undefined because test has no positives | None |
+
+![Sensitivity: means, min-max ranges and individual seeds](figures/sensitivity.png)
+
+### Task 4b
+
+Split A contains only positives in training and negatives in testing. NB cannot be trained because it requires both classes, while the tree predicts only positives and gets 100% test error. Error-rate SD for B versus C is 0.0051 versus 0.0162 for NB and 0.0123 versus 0.0076 for the tree: stratification does not always reduce variability. Predicting only 0 gives 75% accuracy but zero sensitivity. On split C, the tree performs better by mean error rate (3.17% versus 4.67%), while Naive Bayes has higher sensitivity (96.33% versus 93.00%) and therefore misses fewer positive cases. The tree can split f2's modes and exploit f3/f4 jointly; training-CV tree F1 rises from 0.6255 with f1+cat to 0.9334 with f2 added, then 0.9376 with all features.

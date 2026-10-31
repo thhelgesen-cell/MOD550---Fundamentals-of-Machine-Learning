@@ -1,22 +1,31 @@
+# AI Usage Log - Assignment 2
 
-# AI Usage Log – MOD550 Assignment 2
+Related sessions are grouped below.
 
-## Task 1 – Synthetic Data
+## Sessions 1-3: Dataset and plots
 
-### Session 1 – Dataset Design
+- Tool: ChatGPT.
+- Asked: Review my first version of the data-generation code, suggest improvements and help check the dataset and plots.
+- Kept: Data-generation code, checks and four plots.
+- Changed: Adjusted the distributions and category counts to match the specification; used seed 12.
 
-I used ChatGPT to discuss the assignment requirements, suitable statistical distributions, and possible dataset designs. Based on these discussions, I selected a synthetic electric motor monitoring scenario and established the final feature configuration and generation parameters. I retained relevant suggestions and refined the design to satisfy the assignment requirements.
+## Session 4: Models and experiments
 
-### Session 2 – Python Implementation
+- Tool: ChatGPT / Codex.
+- Asked: Help implement the models and experiments, then check the code and suggest improvements.
+- Kept: Model code, experiments, tests, figures and result tables.
+- Changed: Reused the existing dataset and recorded split-A failures and undefined metrics explicitly.
 
-I used ChatGPT for assistance with Python syntax, dataset generation, code structure, and validation functions. I retained the suggested implementation and executed the script locally in VS Code. I inspected the generated dataset, checked the class balance and category frequencies, and reviewed the results against the requirements. No major modifications were made to the generated code.
+## Sessions 5-6: Calculation and explanations
 
-### Session 3 – Data Visualization
+- Tool: ChatGPT / Codex.
+- Asked: Work through Task 3a, compare with the slides and write explanations for the results.
+- Kept: AI-generated calculation and README explanations.
+- Changed: Used sample variance with n-1 to match the slides; updated the code, tests and results.
 
-I used ChatGPT to help implement and review exploratory visualizations of the generated data. I retained the plotting functions and generated four figures showing feature distributions, relationships, and category frequencies. I inspected the resulting plots and assessed whether they represented the intended statistical properties. No major changes were made to the plotting code.
+## Sessions 7-8: Documentation and references
 
-## Task 2 – Beta-binomial Model
-
-## Task 3 – Naive Bayes
-
-## Task 4 – Model Comparison
+- Tool: ChatGPT / Codex.
+- Asked: Check the documentation against the assignment and retain the required Task 2b source.
+- Kept: Calculation, result tables and the NIST reference.
+- Changed: Collected the results in one document and removed duplicate files.
